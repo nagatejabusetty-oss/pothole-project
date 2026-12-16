@@ -48,3 +48,14 @@ Not retraining on all data: the shipped file is exactly the file the reported nu
 - Written for the team in `docs/BACKEND_HANDOFF.md` (what to call, input keys, output, version pins, 7 warnings).
 - Key points: call `predict_window`; no speed needed; severity is raw (compare in the same speed band);
   the OSM speed-bump filter is required; do not retrain on Windows.
+
+## Phase 2b: argmax or threshold for the shipped file  [rule written BEFORE the run]
+Problem found by review: the "0.34 of events at 10% false alarms" number came from 5 fold models at a tuned
+P(pothole) threshold. The shipped `rf_nospeed.joblib` with plain argmax is a different decision rule, and its
+only measured number is window recall 0.10 (2 of 20 windows). The numbers must describe what the team calls.
+Test (`ai/research_operating_point.py`): only the sessions the shipped file NEVER saw (`split_masks` test set),
+continuous windows, same event / quiet / bump zones as before, scored with `predict.load_model()`.
+Threshold = the `press|nospeed` value saved in `ai/reports/label_rule_results.json` (set from quiet zones only,
+no pothole labels used). Rule: pothole if P(pothole) >= threshold, else the best of the other two classes.
+Rule: use the threshold if it flags MORE pothole events than argmax AND quiet-zone false alarms stay <= 15%.
+Otherwise keep argmax. Single split, small n: report n for everything.
