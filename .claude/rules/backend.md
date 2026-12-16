@@ -135,5 +135,5 @@ today, filtered by OSM today, pending inspections, average days from `pending_in
 - Store times as `timestamptz` (UTC). Return ISO strings.
 - Simulated data: `simulated = true` on vehicles/trips/reports. Growth over weeks is SIMULATED (seed script).
 - Model accuracy is limited (`ai/reports/operating_point.md`). Never show accuracy numbers in API text.
-- Tests (pytest): auth + roles, batch idempotency, merge rule, OSM filter, clustering, threshold,
+- Tests: follow `docs/BUILD_PLAN.md` (phases, test-first, real test DB). Cover: auth + roles, batch idempotency, merge rule, OSM filter, clustering, threshold,
   every allowed / blocked status move. Use `ai/fixtures/windows.json` for model input.

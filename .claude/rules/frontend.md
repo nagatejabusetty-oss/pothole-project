@@ -86,3 +86,4 @@ After login, send the user to the page for their role. Hide links the role canno
 - Confirm before status changes. Show the server error text if one fails.
 - No model accuracy numbers in the UI.
 - Keep it demo-ready for the video: clear title, simple words, big buttons on the phone.
+- Tests: Vitest + React Testing Library, see `docs/BUILD_PLAN.md` phases 5-7.

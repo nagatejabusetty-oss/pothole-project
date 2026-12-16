@@ -102,6 +102,9 @@ driver web app / simulator (batch every 2 min) -> FastAPI (model -> reports) -> 
 
 ## Plan
 
+Web app: build in phases with tests first: `docs/BUILD_PLAN.md`, progress in `docs/PROGRESS.md`.
+
+
 - Day 1: each part works alone (model + /predict, backend + DB, map UI, data collection).
 - Day 2: connect parts, clustering, notifications.
 - Day 3 (19 Dec): README, idea doc, ≤10 slides, 2-min video, submit.

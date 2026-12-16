@@ -15,7 +15,15 @@ inspector -> inspector marks real / fake -> admin schedules repair -> fixed.
 Login with roles: driver, inspector, admin. Dashboard counts potholes within 10 km.
 Frontend: React + Tailwind, dark theme, responsive (driver = phones, admin = laptop).
 
+## How to work (MOST IMPORTANT)
+- Follow `docs/BUILD_PLAN.md`: ONE phase at a time, tests first, a phase is done only when all its
+  tests pass. Start each session by reading `docs/PROGRESS.md`; update it at the end of each phase.
+- Run tests after every change: `cd backend; pytest -x -q` and `cd frontend; npm test -- --run`.
+- Never delete, skip or weaken a failing test. Fix the code. If the test seems wrong, ask.
+- Bike / highway data is out of scope for the web app.
+
 Read these before writing code:
+- `docs/BUILD_PLAN.md` - phases + test rules (what to build in which order)
 - `docs/DB_SCHEMA.md` - tables, ER diagram, status flow, settings (source of truth)
 - `.claude/rules/backend.md` - endpoints, auth, batch processing steps
 - `.claude/rules/frontend.md` - pages for each role, phone sensor rules
