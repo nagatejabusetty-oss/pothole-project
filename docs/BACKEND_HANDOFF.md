@@ -41,5 +41,5 @@ level = severity_level(out["severity"])    # "low" | "medium" | "high" (marker c
 4. The model also calls about 1 in 3 speed bumps a pothole. The OpenStreetMap speed-breaker filter is required.
 5. Honest numbers: about 1 in 3 pothole events found at 10% false alarms on quiet road, on city data
    (`ai/reports/label_rule_results.md`). Do not claim more in the UI or the video.
-6. Only 3 keys are needed from the phone. If you want a clean demo, send the windows from `ai/fixtures/windows.json`.
+6. The phone (or simulator) must send all 9 sensor keys from section 3. For a quick demo, send the windows from `ai/fixtures/windows.json`.
 7. `.claude/rules/backend.md` now says FastAPI (it said Node before). Follow it.
