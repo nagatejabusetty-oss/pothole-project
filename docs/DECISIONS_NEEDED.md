@@ -3,6 +3,13 @@
 CLAUDE.md and AGENTS.md were NOT changed. Each item says what I found, which file the number
 comes from, and what I suggest. You decide. Until then the build follows CLAUDE.md as it is.
 
+## STATUS (16 Dec, after `docs/DECISIONS_LOG.md`)
+- Item 2 (label rule): DECIDED, keep "press + 2 s" (tested, no clear win). Weak labels = a README limit.
+- Item 3 (speed features): DECIDED, ship NO-speed model (speed sweep: speed model flags 0.0 at 40+ km/h).
+- Item 7 (backend handoff): SOLVED by item 3. No speed needed. See `docs/BACKEND_HANDOFF.md`.
+- Item 11 (clean-up): DONE (requirements, skills, backend rule file). `AGENTS.md` still needs your eyes.
+- STILL OPEN for you: item 1 (highway story), item 4 (PVS wording), item 5 (5-fold in README), item 6 (CNN not shipped), item 8.
+
 ## A. Decisions that touch the main theme
 
 ### 1. "Highways": our data has no highway potholes

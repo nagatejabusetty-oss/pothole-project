@@ -35,3 +35,16 @@ Not retraining on all data: the shipped file is exactly the file the reported nu
   one is the MOST confident test window (demo case, not typical). The bump window is predicted `normal`
   (a miss, kept on purpose). `expected` is a regression check, not proof the model is right.
 - Evidence: `python ai/test_predict.py` (needs no data). Undo: delete `predict.py`, `fixtures/`, `test_predict.py`.
+
+## Phase 3: clean-up
+- Removed `fastapi`, `uvicorn`, `pydantic` from `ai/requirements.txt` (they belong to the backend).
+- Removed bike sections from the `train-evaluate` and `dataset-adapter` skills. Left the `bike-data-merge`
+  skill folder in place (unused; delete it if you never plan bike data).
+- CNN: **not shipped.** It flags ~46% of non-potholes (`ai/reports/summary.md`). Kept in the repo for comparison.
+- `.claude/rules/backend.md` said Node + Express; CLAUDE.md and AGENTS.md say FastAPI. Rewrote it to FastAPI so
+  the Windows agent is not told two different things. Undo: `git revert` that commit / checkout the old file.
+
+## Phase 4: handoff
+- Written for the team in `docs/BACKEND_HANDOFF.md` (what to call, input keys, output, version pins, 7 warnings).
+- Key points: call `predict_window`; no speed needed; severity is raw (compare in the same speed band);
+  the OSM speed-bump filter is required; do not retrain on Windows.

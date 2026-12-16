@@ -1,6 +1,6 @@
 ---
 name: train-evaluate
-description: Full model pipeline - make 2-sec windows, compute features, split by session, train Random Forest and 1D-CNN, evaluate each dataset separately, save reports. Use for any training, retraining (e.g. after adding bike data) or evaluation task.
+description: Full model pipeline - make 2-sec windows, compute features, split by session, train Random Forest and 1D-CNN, evaluate each dataset separately, save reports. Use for any training, retraining or evaluation task.
 ---
 
 # Train + evaluate workflow
@@ -27,7 +27,6 @@ Return a DataFrame; keep feature column order in one constant `FEATURES`.
 ## 3. Split (never by row)
 - RoadSens: GroupShuffleSplit by session, 80/20, seed 42.
 - PVS: sessions 1-6 train, 7-9 test (bump + normal only).
-- Bike (when present): 70/30 by ride.
 - Assert no session_id is in both train and test.
 - Merge all TRAIN parts into one training set.
 
@@ -37,23 +36,24 @@ Return a DataFrame; keep feature column order in one constant `FEATURES`.
 - Save feature importances plot to `ai/reports/rf_feature_importance.png`.
 
 ## 5. 1D-CNN (`ai/train_cnn.py`)
-- Input: raw window channels [vert, ax, ay, az, gx, gy, gz] (7 × 200) + speed as extra input.
+- Input: mounting-independent channels [vert, hacc, gyro_mag] (3 × 200) + speed as extra input.
+- Not shipped (see docs/DECISIONS_LOG.md): it flags ~46% of non-potholes. Keep for comparison only.
 - Small net: 3 × (Conv1d → BatchNorm → ReLU → MaxPool), global avg pool, concat speed,
   Linear → 3 classes. Weighted cross-entropy (inverse class frequency).
 - Early stop on a validation split taken from TRAIN sessions. Seed 42. CPU is fine.
 - Save `ai/models/cnn.pt`.
 
 ## 6. Evaluate (`ai/evaluate.py`)
-- For EACH model and EACH test source separately (roadsens, pvs, bike):
+- For EACH model and EACH test source separately (roadsens, pvs):
   pothole recall, pothole precision, F1 per class, confusion matrix.
 - PVS has no potholes: report its FALSE POTHOLE RATE (bump/normal predicted as pothole).
 - Save `ai/reports/<model>_<source>.json` and `<model>_<source>_cm.png`.
 - Print one small table: model × source × pothole recall / precision / false-pothole rate.
 
-## 7. Before vs after bike data
-- Before adding bike data, copy current reports to `ai/reports/before_bike/`.
-- After retraining with bike data, write `ai/reports/compare_bike.md`: same table,
-  before vs after, all on the SAME bike test rides.
+## 7. Shipped model and extra checks
+- Shipped = `ai/models/rf_nospeed.joblib` (set in `ai/predict.py`, see docs/DECISIONS_LOG.md).
+- Event-level test and speed sweep: `ai/research_label_rule.py`, `ai/research_speed_sweep.py`.
+- Always add 5-fold GroupKFold (by session) numbers next to any single split (`ai/research_checks.py`).
 
 ## Done check
 - No leakage assertion passed. Reports saved. Numbers in README copied from reports only.
