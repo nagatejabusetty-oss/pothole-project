@@ -1,0 +1,29 @@
+# data (too big / licensed - never commit)
+data/raw/
+data/processed/
+*.zip
+*.rar
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# node
+node_modules/
+dist/
+build/
+
+# os / editor
+.DS_Store
+.vscode/
+.idea/
+
+# claude personal settings
+.claude/settings.local.json
