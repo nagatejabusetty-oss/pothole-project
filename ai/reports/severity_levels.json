@@ -1,0 +1,7 @@
+{
+  "low_max": 2.08,
+  "medium_max": 3.28,
+  "unit": "m/s^2 (peak vertical jolt in a 2 s window)",
+  "source": "33rd and 66th percentile of vert_peak over the RoadSens pothole windows of the TRAIN sessions only",
+  "n": 89
+}

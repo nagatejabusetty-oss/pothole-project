@@ -1,6 +1,6 @@
 ---
 name: dataset-adapter
-description: Convert a raw dataset (RoadSens-4M, PVS, or our Sensor Logger bike data) into the project's common format parquet. Use when adding or fixing an adapter in ai/adapters/.
+description: Convert a raw dataset (RoadSens-4M or PVS) into the project's common format parquet. Use when adding or fixing an adapter in ai/adapters/.
 ---
 
 # Dataset adapter workflow
@@ -47,7 +47,3 @@ gravity m/s², speed km/h. Label in {pothole, bump, normal}.
 - Labels: speed_bump_asphalt / speed_bump_cobblestone → `bump`; no_speed_bump → `normal`.
   There is NO pothole label: never map bad_road to pothole.
 - session_id = PVS run number (1-9). Train 1-6, test 7-9.
-
-**Bike (Sensor Logger)**
-- Run the `bike-data-merge` skill first, then adapt its merged output.
-- session_id = ride name. Train 70% of rides, test 30%.

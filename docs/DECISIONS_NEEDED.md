@@ -3,6 +3,17 @@
 CLAUDE.md and AGENTS.md were NOT changed. Each item says what I found, which file the number
 comes from, and what I suggest. You decide. Until then the build follows CLAUDE.md as it is.
 
+## STATUS (16 Dec, after `docs/DECISIONS_LOG.md`)
+- Item 2 (label rule): DECIDED, keep "press + 2 s" (tested, no clear win). Weak labels = a README limit.
+- Item 3 (speed features): DECIDED, ship NO-speed model (speed sweep: speed model flags 0.0 at 40+ km/h).
+- Item 7 (backend handoff): SOLVED by item 3. No speed needed. See `docs/BACKEND_HANDOFF.md`.
+- Item 11 (clean-up): DONE (requirements, skills, backend rule file). `AGENTS.md` still needs your eyes.
+- Item 6 (CNN): DECIDED, not shipped.
+- Numbers for the SHIPPED file: `ai/reports/operating_point.md` (56% of events, 22% quiet false alarms). Older tables below describe 5-fold test models.
+- STILL OPEN for you: item 1 (highway story), item 4 (PVS wording), item 5 (5-fold in README), item 8.
+- FOR YOU TO EDIT (I did not touch them): CLAUDE.md and AGENTS.md still say "/predict returns a FAKE reply until the
+  model is pushed". The real model is now here (`ai/predict.py`).
+
 ## A. Decisions that touch the main theme
 
 ### 1. "Highways": our data has no highway potholes

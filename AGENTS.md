@@ -11,7 +11,8 @@ Ignore the Claude-only parts of CLAUDE.md (Advisor, subagents, skills, `/clear`,
 
 - You own `backend/` and `frontend/`. Do NOT edit `ai/` — ask A (model owner) instead.
 - The model comes from A as `ai/models/*.joblib`. Never retrain here.
-- Until it arrives, `/predict` returns a fake reply: `{label, confidence, severity, lat, lon}`.
+- `/predict` calls the real model through `predict_window()` in `ai/predict.py` and returns
+  `{label, confidence, severity, lat, lon}`. Read `docs/BACKEND_HANDOFF.md` first.
 - Import feature code from `ai/features.py`. Never copy it.
 
 ## Windows notes
