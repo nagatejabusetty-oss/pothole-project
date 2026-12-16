@@ -1,0 +1,28 @@
+# Production: runs on EACH EC2 server behind the AWS load balancer. See docs/DEPLOY.md.
+# Database = AWS RDS (not in this file). HTTPS ends at the load balancer.
+# Start: docker compose -f docker-compose.prod.yml --env-file deploy/.env.prod up -d --build
+services:
+  backend:
+    build:
+      context: .                     # repo root: the image needs ai/ too
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL}  # RDS, with ?sslmode=require
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRE_MIN: ${JWT_EXPIRE_MIN:-1440}
+      CORS_ORIGINS: https://${DOMAIN}
+      PORT: 4000
+    # NO ports: only Caddy (web) talks to it
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_URL: /api
+    restart: unless-stopped
+    ports:
+      - "80:80"                      # only the load balancer may reach this (security group)
+    depends_on:
+      - backend

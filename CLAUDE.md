@@ -36,8 +36,9 @@ ai/
   evaluate.py      per-dataset metrics + confusion matrix
   models/          saved models (small files only, committed)
   reports/         metrics JSON + PNG plots (commit these, they are evidence)
-simulator/         replays a CSV -> backend /predict (acts like many phones)
-backend/           ONE FastAPI app: /predict (loads ai/models/) + reports, potholes,
+simulator/         replays a CSV as trips -> POST /trips/{id}/batches (acts like many phones)
+backend/           ONE FastAPI app: auth, trips + batch upload (runs ai/ model), potholes,
+                   inspections, dashboard,
                    notifications + PostgreSQL/PostGIS
 frontend/          React + Leaflet + Recharts
 data/raw/          roadsens/, pvs/   (NOT in git)
@@ -80,17 +81,24 @@ Lat/lon and time are NOT model inputs (map + windowing only). Label is the targe
 ## Product flow
 
 ```
-simulator (replay CSV) -> FastAPI backend (/predict -> save report) -> PostgreSQL+PostGIS
+driver web app / simulator (batch every 2 min) -> FastAPI (model -> reports) -> PostgreSQL+PostGIS
   (cluster reports with ST_DWithin ~15 m) -> React + Leaflet map + Recharts
-  -> notifications list, "Mark fixed" button
+  -> admin: threshold reached -> inspector: real / fake -> repair scheduled -> fixed
 ```
 
-- `/predict` calls the real model through `predict_window()` in `ai/predict.py` and returns
+- The batch pipeline (and admin-only `/predict`) calls the real model through `predict_window()` in `ai/predict.py` and returns
   `{label, confidence, severity, lat, lon}`. See `docs/BACKEND_HANDOFF.md`.
 
 - Severity = peak vertical jolt. Growth over weeks is SIMULATED: say so in README.
 - PoC uses the Sensor Logger app. Production = light SDK inside delivery / cab apps.
-- Skip: auth, own mobile app, email/SMS.
+- Full app (decided 16 Dec): email + password login (JWT), roles driver / inspector / admin,
+  driver web app in the phone browser (uploads every 2 min), inspection real / fake, repair status,
+  dashboard within 10 km. Details: `docs/DB_SCHEMA.md`, `.claude/rules/backend.md`, `frontend.md`.
+- Deploy: AWS Mumbai: load balancer (HTTPS, own domain) -> EC2 server(s) running
+  `docker-compose.prod.yml` -> RDS PostgreSQL + PostGIS. Local dev: Docker DB only.
+- UI: React + Tailwind, dark theme, responsive (driver on phones, admin on laptop).
+  See `docs/DEPLOY.md`.
+- Skip: native mobile app, email/SMS (in-app notifications only).
 
 ## Plan
 

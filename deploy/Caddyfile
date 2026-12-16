@@ -1,0 +1,24 @@
+# Plain HTTP on port 80. The AWS load balancer does HTTPS (ACM certificate) in front.
+:80 {
+	encode gzip
+
+	# Load balancer health check
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	# API: /api/trips -> backend /trips
+	handle_path /api/* {
+		request_body {
+			max_size 10MB
+		}
+		reverse_proxy backend:4000
+	}
+
+	# React app (single page app: unknown paths -> index.html)
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

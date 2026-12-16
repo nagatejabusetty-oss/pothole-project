@@ -7,11 +7,27 @@ Also follow these rule files:
 
 Ignore the Claude-only parts of CLAUDE.md (Advisor, subagents, skills, `/clear`, models).
 
+## What we are building (full app)
+
+Driver phone (web app) records motion + GPS -> uploads a batch every 2 min -> backend runs the
+model -> groups reports into potholes -> after N different vehicles, a pothole goes to an
+inspector -> inspector marks real / fake -> admin schedules repair -> fixed.
+Login with roles: driver, inspector, admin. Dashboard counts potholes within 10 km.
+Frontend: React + Tailwind, dark theme, responsive (driver = phones, admin = laptop).
+
+Read these before writing code:
+- `docs/DB_SCHEMA.md` - tables, ER diagram, status flow, settings (source of truth)
+- `.claude/rules/backend.md` - endpoints, auth, batch processing steps
+- `.claude/rules/frontend.md` - pages for each role, phone sensor rules
+- `docs/BACKEND_HANDOFF.md` - how to call the model
+- `docs/DEPLOY.md` - AWS: load balancer (HTTPS) -> EC2 server(s) with `docker-compose.prod.yml` -> RDS.
+  `backend/Dockerfile`, `frontend/Dockerfile`, `deploy/Caddyfile` are already written: keep them working
+
 ## Your part
 
 - You own `backend/` and `frontend/`. Do NOT edit `ai/` — ask A (model owner) instead.
 - The model comes from A as `ai/models/*.joblib`. Never retrain here.
-- `/predict` calls the real model through `predict_window()` in `ai/predict.py` and returns
+- The batch pipeline (and admin-only `/predict`) calls the real model through `predict_window()` in `ai/predict.py` and returns
   `{label, confidence, severity, lat, lon}`. Read `docs/BACKEND_HANDOFF.md` first.
 - Import feature code from `ai/features.py`. Never copy it.
 
@@ -24,8 +40,11 @@ Ignore the Claude-only parts of CLAUDE.md (Advisor, subagents, skills, `/clear`,
 ## Commands
 
 ```
+docker compose up -d db                       # PostGIS database
 cd backend; python -m venv .venv; .venv\Scripts\activate; pip install -r requirements.txt
+python -m db.migrate; python -m scripts.seed   # tables + demo users / data
 uvicorn main:app --reload --port 4000
+pytest
 cd frontend; npm install; npm run dev     # port 5173
 ```
 
