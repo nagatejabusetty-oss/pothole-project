@@ -21,7 +21,7 @@ paths:
   `POST /reports`, `GET /potholes` (bbox filter), `GET /potholes/{id}/history`,
   `PATCH /potholes/{id}/fixed`, `GET /notifications`.
 - Notify when a pothole reaches N reports (start N = 3) or its severity grows.
-- Ignore reports near OSM toll gates / speed bumps (pre-loaded table). The model flags about 1 in 3
+- Ignore reports near OSM toll gates / speed bumps (pre-loaded table). The model flags about 4 in 10
   speed bumps, so this filter is required, not optional.
 - Severity is the raw peak jolt. To see "growth over weeks", compare reports in the same speed band
   (or scale by speed). Growth over weeks is SIMULATED: say so.

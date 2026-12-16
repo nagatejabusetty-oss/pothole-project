@@ -19,7 +19,8 @@ Not retraining on all data: the shipped file is exactly the file the reported nu
   It learned "fast = no pothole" from our slow city data. A highway product cannot use that.
 - Decision: default model = `ai/models/rf_nospeed.joblib` (7 features, no speed). Rule said ship no-speed.
 - Side effect: notice item 7 (`speed_drop` needs 200 speed values) is GONE. The backend sends no speed at all.
-- Cost: lower recall at the same false alarms (0.34 vs 0.45 in `label_rule_results.md`; ranges overlap).
+- Cost: lower recall at the same false alarms on the same zones: 0.28 vs 0.45 (`speed_sweep.md`; small n, ranges likely overlap).
+- Untested: the no-speed model at highway speed. Our data has no highway potholes, so this stays a claim we cannot prove.
 - Speed is still useful for scaling severity (backend job, notice item 8).
 - Undo: set `MODEL_FILE = "rf.joblib"` in `ai/predict.py` (needs 200 per-sample speeds then). Both files stay in git.
 
@@ -59,3 +60,13 @@ Threshold = the `press|nospeed` value saved in `ai/reports/label_rule_results.js
 no pothole labels used). Rule: pothole if P(pothole) >= threshold, else the best of the other two classes.
 Rule: use the threshold if it flags MORE pothole events than argmax AND quiet-zone false alarms stay <= 15%.
 Otherwise keep argmax. Single split, small n: report n for everything.
+
+### Phase 2b result: keep plain argmax (no threshold)
+- Evidence: `ai/reports/operating_point.md` / `.json`. Shipped file, 21 sessions it never saw: 27 pothole events,
+  32 quiet zones, 32 bump zones. Single split.
+- argmax: 15 of 27 events found (56%), quiet-zone false alarms 22% (7 of 32), bumps flagged 41% (13 of 32).
+- threshold 0.476: 9 of 27 events (33%), false alarms 12.5%, bumps 25%. It finds FEWER events, so the rule keeps argmax.
+- `predict.py` unchanged. The honest numbers for the file the team calls are the argmax row above, NOT the older
+  "1 in 3 at 10%" (that was 5 fold models at a tuned threshold). Do not quote the older number for the shipped file.
+- Severity cut-offs now come from TRAIN sessions only (`reports/severity_levels.json`), as `ai.md` requires.
+- Undo: add `POTHOLE_MIN_PROBA = 0.476` logic to `predict.py` if you prefer fewer false alarms over recall.

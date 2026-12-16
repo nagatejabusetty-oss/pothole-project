@@ -15,7 +15,8 @@ Never retrain on Windows. The model is the file `ai/models/rf_nospeed.joblib` (s
 ## 2. Call it
 ```python
 import sys
-sys.path.insert(0, "<repo>/ai")            # ai/ is a plain folder, not a package
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ai"))   # works on Windows too; ai/ is a plain folder
 from predict import predict_window, severity_level
 out = predict_window(samples, lat, lon)    # {"label","confidence","severity","lat","lon"}
 level = severity_level(out["severity"])    # "low" | "medium" | "high" (marker colour)
@@ -38,8 +39,13 @@ level = severity_level(out["severity"])    # "low" | "medium" | "high" (marker c
 2. The old "fake /predict until the model arrives" is over. The real model is here.
 3. Severity is the RAW jolt. A faster vehicle feels a bigger jolt. To say "this pothole is growing",
    compare reports in the same speed band, or scale by speed. Growth over weeks is SIMULATED: label it.
-4. The model also calls about 1 in 3 speed bumps a pothole. The OpenStreetMap speed-breaker filter is required.
-5. Honest numbers: about 1 in 3 pothole events found at 10% false alarms on quiet road, on city data
-   (`ai/reports/label_rule_results.md`). Do not claim more in the UI or the video.
-6. The phone (or simulator) must send all 9 sensor keys from section 3. For a quick demo, send the windows from `ai/fixtures/windows.json`.
-7. `.claude/rules/backend.md` now says FastAPI (it said Node before). Follow it.
+4. The model also calls about 4 in 10 speed bumps a pothole (13 of 32 in our test). The OpenStreetMap speed-breaker filter is required.
+5. Honest numbers for THIS file (`ai/reports/operating_point.md`, 21 unseen sessions, single split, small n):
+   it finds 15 of 27 pothole events (56%), flags 22% of quiet road stretches (7 of 32) and 41% of speed bumps
+   (13 of 32). City data only. Do not claim more in the UI or the video.
+6. The numbers above assume a NEW window every 0.25 s (overlapping). The simulator should send windows
+   with a step of 0.5 s or less, or recall drops.
+7. One pass over a pothole gives SEVERAL pothole windows. Merge pothole windows within about 2 s into ONE report
+   per vehicle pass before the "N = 3 reports" rule, or one car can trigger a notification alone.
+8. The phone (or simulator) must send all 9 sensor keys from section 3. For a quick demo, send the windows from `ai/fixtures/windows.json`.
+9. `.claude/rules/backend.md` now says FastAPI (it said Node before). Follow it.

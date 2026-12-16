@@ -1,0 +1,25 @@
+{
+  "test_sessions": 21,
+  "threshold": 0.47566666666666674,
+  "n_zones": {
+    "bump": 32,
+    "null": 32,
+    "pothole": 27
+  },
+  "rules": {
+    "argmax": {
+      "pothole_events_flagged": 0.556,
+      "quiet_zones_flagged": 0.219,
+      "bumps_flagged": 0.406,
+      "n_pothole_events_flagged": 15
+    },
+    "threshold 0.476": {
+      "pothole_events_flagged": 0.333,
+      "quiet_zones_flagged": 0.125,
+      "bumps_flagged": 0.25,
+      "n_pothole_events_flagged": 9
+    }
+  },
+  "decision": "argmax",
+  "note": "single split, shipped file, sessions it never saw; small n"
+}
