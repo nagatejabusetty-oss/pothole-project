@@ -67,6 +67,27 @@ def compute_features(w: Dict[str, np.ndarray]) -> pd.DataFrame:
     return pd.DataFrame(out, columns=FEATURES)
 
 
+def features_from_window(samples: Dict[str, object]) -> pd.DataFrame:
+    """For /predict: ONE window of raw samples -> one feature row (columns FEATURES).
+
+    samples: dict with keys SAMPLE_COLS, each a list of WIN (=200) numbers.
+    `speed` may also be one number: it is repeated, so speed_drop becomes 0.
+    Send 200 per-sample speeds if the model uses speed_drop (rf.joblib does).
+    """
+    missing = [k for k in SAMPLE_COLS if k not in samples]
+    if missing:
+        raise ValueError(f"missing keys: {missing}")
+    w = {}
+    for k in SAMPLE_COLS:
+        a = np.asarray(samples[k], dtype=float)
+        if k == "speed" and a.ndim == 0:
+            a = np.full(WIN, float(a))
+        if a.shape != (WIN,):
+            raise ValueError(f"{k}: need {WIN} samples, got shape {a.shape}")
+        w[k] = a[None, :]
+    return compute_features(w)
+
+
 def _segments(time: np.ndarray) -> np.ndarray:
     """Segment id per row: a new segment starts wherever rows were dropped."""
     return np.r_[0, np.cumsum(np.diff(time) > GAP_S)]
