@@ -1,0 +1,51 @@
+{
+  "rows": {
+    "real": {
+      "pothole_flagged": 0.45,
+      "quiet_zones_flagged": 0.1,
+      "bumps_flagged": 0.256,
+      "n_pothole_events": 149
+    },
+    "own_mean_const": {
+      "pothole_flagged": 0.517,
+      "quiet_zones_flagged": 0.142,
+      "bumps_flagged": 0.352,
+      "n_pothole_events": 149
+    },
+    "40": {
+      "pothole_flagged": 0.0,
+      "quiet_zones_flagged": 0.0,
+      "bumps_flagged": 0.0,
+      "n_pothole_events": 149
+    },
+    "60": {
+      "pothole_flagged": 0.0,
+      "quiet_zones_flagged": 0.0,
+      "bumps_flagged": 0.0,
+      "n_pothole_events": 149
+    },
+    "80": {
+      "pothole_flagged": 0.0,
+      "quiet_zones_flagged": 0.0,
+      "bumps_flagged": 0.0,
+      "n_pothole_events": 149
+    },
+    "nospeed_model": {
+      "pothole_flagged": 0.282,
+      "quiet_zones_flagged": 0.1,
+      "bumps_flagged": 0.286,
+      "n_pothole_events": 149
+    }
+  },
+  "fixed_threshold": {
+    "speed_model": 0.46133333333333326,
+    "nospeed_model": 0.4976666666666666
+  },
+  "flag_rate_real": 0.45,
+  "flag_rate_60_80": {
+    "60": 0.0,
+    "80": 0.0
+  },
+  "rule": "ship no-speed if flag rate at 60 OR 80 km/h < half of real-speed rate",
+  "ship": "no-speed"
+}

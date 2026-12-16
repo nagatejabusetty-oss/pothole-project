@@ -12,3 +12,13 @@ zones, set the speed of every window to a constant (own mean, 40, 60, 80 km/h), 
 Rule: if the speed model's flag rate at 60 km/h OR at 80 km/h is below HALF of its flag rate at
 the real speed, ship the no-speed model. Otherwise keep the speed model.
 Not retraining on all data: the shipped file is exactly the file the reported numbers came from.
+
+### Phase 1 result: ship the NO-SPEED model
+- Evidence: `ai/reports/speed_sweep.md` / `.json`. At real speed the speed model flags 0.45 of pothole
+  events. Give it a constant 40, 60 or 80 km/h and it flags **0.0** (also 0.0 of quiet zones and bumps).
+  It learned "fast = no pothole" from our slow city data. A highway product cannot use that.
+- Decision: default model = `ai/models/rf_nospeed.joblib` (7 features, no speed). Rule said ship no-speed.
+- Side effect: notice item 7 (`speed_drop` needs 200 speed values) is GONE. The backend sends no speed at all.
+- Cost: lower recall at the same false alarms (0.34 vs 0.45 in `label_rule_results.md`; ranges overlap).
+- Speed is still useful for scaling severity (backend job, notice item 8).
+- Undo: set `MODEL_FILE = "rf.joblib"` in `ai/predict.py` (needs 200 per-sample speeds then). Both files stay in git.
