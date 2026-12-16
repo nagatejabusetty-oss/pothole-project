@@ -22,3 +22,16 @@ Not retraining on all data: the shipped file is exactly the file the reported nu
 - Cost: lower recall at the same false alarms (0.34 vs 0.45 in `label_rule_results.md`; ranges overlap).
 - Speed is still useful for scaling severity (backend job, notice item 8).
 - Undo: set `MODEL_FILE = "rf.joblib"` in `ai/predict.py` (needs 200 per-sample speeds then). Both files stay in git.
+
+## Phase 2: one function for the backend
+- Decision: `ai/predict.py` -> `predict_window(samples, lat, lon)` returns `{label, confidence, severity, lat, lon}`.
+  Severity = raw peak vertical jolt (m/s^2). `severity_level()` gives low / medium / high
+  (cut-offs = 33rd / 66th percentile of the 109 pothole windows, `ai/reports/severity_levels.json`).
+- Shipped file named ONCE: `MODEL_FILE` in `ai/predict.py` (= `rf_nospeed.joblib`). Loaded relative to the file, so it works from `backend/`.
+- Import path (tested from repo root, `backend/` and a temp folder, no torch, no `data/`):
+  `sys.path.insert(0, "<repo>/ai"); from predict import predict_window`. `ai/` is NOT a package.
+- Speed is optional input and ignored by the shipped model. `features_from_window` accepts a window with no `speed`.
+- Fixtures: `ai/fixtures/windows.json` = 3 real windows (pothole, bump, normal) + expected outputs. The pothole
+  one is the MOST confident test window (demo case, not typical). The bump window is predicted `normal`
+  (a miss, kept on purpose). `expected` is a regression check, not proof the model is right.
+- Evidence: `python ai/test_predict.py` (needs no data). Undo: delete `predict.py`, `fixtures/`, `test_predict.py`.
