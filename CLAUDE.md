@@ -85,8 +85,8 @@ simulator (replay CSV) -> FastAPI backend (/predict -> save report) -> PostgreSQ
   -> notifications list, "Mark fixed" button
 ```
 
-- Until the real model is pushed, `/predict` returns a FAKE reply with the same shape:
-  `{label, confidence, severity, lat, lon}`. Swap in the real model later (one line).
+- `/predict` calls the real model through `predict_window()` in `ai/predict.py` and returns
+  `{label, confidence, severity, lat, lon}`. See `docs/BACKEND_HANDOFF.md`.
 
 - Severity = peak vertical jolt. Growth over weeks is SIMULATED: say so in README.
 - PoC uses the Sensor Logger app. Production = light SDK inside delivery / cab apps.
