@@ -1,0 +1,46 @@
+{
+  "n_windows": 296,
+  "support": {
+    "normal": 248,
+    "bump": 28,
+    "pothole": 20
+  },
+  "precision": {
+    "normal": 0.8701,
+    "bump": 0.375,
+    "pothole": 0.2308
+  },
+  "recall": {
+    "normal": 0.8911,
+    "bump": 0.2143,
+    "pothole": 0.3
+  },
+  "f1": {
+    "normal": 0.8805,
+    "bump": 0.2727,
+    "pothole": 0.2609
+  },
+  "confusion_matrix": [
+    [
+      221,
+      9,
+      18
+    ],
+    [
+      20,
+      6,
+      2
+    ],
+    [
+      13,
+      1,
+      6
+    ]
+  ],
+  "classes": [
+    "normal",
+    "bump",
+    "pothole"
+  ],
+  "false_pothole_rate": 0.0725
+}

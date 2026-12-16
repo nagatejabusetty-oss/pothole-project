@@ -1,0 +1,25 @@
+{
+  "Pothole": {
+    "n_runs": 149,
+    "median_offset_s": 0.86,
+    "share_before_press": 0.336,
+    "share_in_first_2s": 0.342,
+    "share_after_2s": 0.322,
+    "share_inside_whole_span": 0.523,
+    "chance_inside_whole_span": 0.423,
+    "chance_first_2s": 0.25,
+    "median_span_length_s": 3.88
+  },
+  "Bump": {
+    "n_runs": 199,
+    "median_offset_s": 1.01,
+    "share_before_press": 0.312,
+    "share_in_first_2s": 0.387,
+    "share_after_2s": 0.302,
+    "share_inside_whole_span": 0.573,
+    "chance_inside_whole_span": 0.463,
+    "chance_first_2s": 0.25,
+    "median_span_length_s": 4.79
+  },
+  "note": "offset = time of peak |vert| minus run start. Window searched: -3..+5 s."
+}

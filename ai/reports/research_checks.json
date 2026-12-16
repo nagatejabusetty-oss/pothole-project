@@ -1,0 +1,115 @@
+{
+  "3b_speed_shortcut": {
+    "speed_distribution": {
+      "speed_km_h_p10_p50_p90": {
+        "pvs/bump": [
+          10.2,
+          16.3,
+          24.5
+        ],
+        "pvs/normal": [
+          8.9,
+          25.8,
+          81.1
+        ],
+        "roadsens/bump": [
+          9.6,
+          19.3,
+          44.4
+        ],
+        "roadsens/normal": [
+          10.9,
+          30.2,
+          54.6
+        ],
+        "roadsens/pothole": [
+          6.9,
+          13.6,
+          30.4
+        ]
+      }
+    },
+    "5fold_with_speed": {
+      "recall": {
+        "mean": 0.264,
+        "std": 0.131
+      },
+      "precision": {
+        "mean": 0.435,
+        "std": 0.192
+      },
+      "avg_precision": {
+        "mean": 0.288,
+        "std": 0.137
+      },
+      "pvs_false_pothole_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "pothole_windows_per_fold": [
+        16,
+        27,
+        22,
+        13,
+        31
+      ],
+      "feature_importance": {
+        "vert_peak": 0.06,
+        "vert_std": 0.085,
+        "vert_range": 0.064,
+        "vert_rms": 0.084,
+        "jerk": 0.15,
+        "gyro_peak": 0.17,
+        "hacc_peak": 0.087,
+        "speed": 0.116,
+        "speed_drop": 0.085,
+        "jolt_over_speed": 0.099
+      }
+    },
+    "5fold_without_speed": {
+      "recall": {
+        "mean": 0.21,
+        "std": 0.094
+      },
+      "precision": {
+        "mean": 0.392,
+        "std": 0.174
+      },
+      "avg_precision": {
+        "mean": 0.246,
+        "std": 0.101
+      },
+      "pvs_false_pothole_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "pothole_windows_per_fold": [
+        16,
+        27,
+        22,
+        13,
+        31
+      ],
+      "feature_importance": {
+        "vert_peak": 0.102,
+        "vert_std": 0.119,
+        "vert_range": 0.102,
+        "vert_rms": 0.114,
+        "jerk": 0.199,
+        "gyro_peak": 0.225,
+        "hacc_peak": 0.14
+      }
+    }
+  },
+  "3c_source_shortcut": {
+    "without_speed_features": {
+      "accuracy_roadsens_vs_pvs": 0.9656,
+      "share_pvs": 0.8547
+    },
+    "with_speed_features": {
+      "accuracy_roadsens_vs_pvs": 0.9797,
+      "share_pvs": 0.8547
+    }
+  },
+  "note": "5-fold = GroupKFold over RoadSens sessions; PVS sessions 1-6 always in train, 7-9 give false-pothole rate."
+}
