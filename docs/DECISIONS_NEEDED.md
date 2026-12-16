@@ -22,10 +22,39 @@ comes from, and what I suggest. You decide. Until then the build follows CLAUDE.
 - There is NO fixed time shift: 33.6% of peaks are before the press, chance is 37.5%.
 - 149 pothole runs became only 109 pothole windows: 40 runs are shorter than 2 s, so they
   make no window at all (149 - 40 = 109). 27% of the events never reach training.
-- Options: (a) keep the rule "press + 2 s" (current); (b) centre the window on the biggest
-  jolt inside [press - 1 s, end of span] (NOT TESTED; if tested it must be scored per event,
-  not on jolt-centred windows, or recall will look better than it really is);
-  (c) keep (a) and state "weak labels" as a limit of the evidence in the README.
+- TESTED (16 Dec): option (b), "peak" = label 1 s each side of the biggest jolt in
+  [press - 1 s, min(end, press + 5 s)]. Plan and decision rule were written first
+  (`reports/label_rule_plan.md`). Scored per EVENT on continuous raw data, same 5 session folds
+  for both rules, recall at 10% false alarms on quiet 5 s zones, 1000 session-bootstrap resamples.
+  (`reports/label_rule_results.md`, `.json`)
+
+| Model | Feature set | Pothole recall @10% false alarm | 95% range | AUC | Speed bumps also flagged |
+|---|---|---|---|---|---|
+| press (current) | with speed | 0.45 | 0.23 - 0.67 | 0.78 | 26% |
+| peak | with speed | 0.45 | 0.19 - 0.66 | 0.81 | 32% |
+| press (current) | no speed | 0.34 | 0.17 - 0.51 | 0.75 | 33% |
+| peak | no speed | 0.38 | 0.23 - 0.58 | 0.78 | 36% |
+| plain jolt threshold (`vert_peak` only) | with speed rows | 0.20 | 0.07 - 0.41 | 0.63 | 27% |
+| plain jolt threshold (`vert_peak` only) | all rows | 0.24 | 0.09 - 0.38 | 0.62 | 30% |
+
+  Difference peak - press: -0.06 (speed) and +0.05 (no speed); both 95% ranges include 0
+  (-0.23 to +0.10, and -0.13 to +0.24). Rule said "adopt only if BOTH are above 0" -> **KEEP "press"**.
+  "peak" does keep more events (146 pothole windows vs 109) and its AUC is a bit higher, but with
+  149 events the test cannot tell the rules apart. These are event-level numbers: do NOT compare
+  them with the window-level numbers in `summary.md`.
+- Result for the story: at "1 false alarm per 10 quiet 5-second road stretches", the Random Forest
+  finds 0.45 of pothole events with speed and 0.34 without speed. A plain jolt threshold finds
+  0.20 to 0.24. The no-speed ranges overlap a lot (0.17-0.51 vs 0.09-0.38), so say "better in our
+  test", not "proven". The extra 0.11 from the speed features may be the "slow = pothole"
+  shortcut (item 3), so item 3 stays open.
+- Speed bumps: about 1 in 3 speed bumps is ALSO flagged at this setting (26-36%), no better than the
+  plain jolt threshold (27-30%). The RF catches more potholes but does not separate bumps better.
+  This is evidence that the OpenStreetMap speed-breaker filter in CLAUDE.md is needed, not optional.
+- README choice (yours): event-level scoring (one pothole = one event) fits the product better than
+  the window-level `summary.md`. You can pick which one is the main score; I did not switch it.
+- Still open: (c) keep "press" and state "weak labels" as a limit in the README (my pick).
+  Untested ideas: keep short runs with "press" (they give no window now); more events (needs
+  new rides) would give a test with enough power.
 
 ### 3. Keep or drop the speed features? (`speed`, `speed_drop`, `jolt_over_speed`)
 - 5-fold pothole recall: WITH speed 0.26 +- 0.13, WITHOUT 0.21 +- 0.09. The gap is smaller

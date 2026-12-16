@@ -1,0 +1,96 @@
+{
+  "results": {
+    "press|speed": {
+      "threshold": 0.46133333333333326,
+      "pothole_recall": 0.44966442953020136,
+      "bump_flagged": 0.2562814070351759,
+      "auc_events_vs_null": 0.7753973860826563,
+      "n_pothole_events": 149,
+      "n_null_zones": 190,
+      "recall_ci95": [
+        0.228,
+        0.672
+      ]
+    },
+    "press|nospeed": {
+      "threshold": 0.47566666666666674,
+      "pothole_recall": 0.33557046979865773,
+      "bump_flagged": 0.32663316582914576,
+      "auc_events_vs_null": 0.7491671973742224,
+      "n_pothole_events": 149,
+      "n_null_zones": 274,
+      "recall_ci95": [
+        0.172,
+        0.514
+      ]
+    },
+    "peak|speed": {
+      "threshold": 0.5016666666666666,
+      "pothole_recall": 0.44966442953020136,
+      "bump_flagged": 0.3165829145728643,
+      "auc_events_vs_null": 0.8110914871070293,
+      "n_pothole_events": 149,
+      "n_null_zones": 190,
+      "recall_ci95": [
+        0.188,
+        0.656
+      ]
+    },
+    "peak|nospeed": {
+      "threshold": 0.519666666666667,
+      "pothole_recall": 0.37583892617449666,
+      "bump_flagged": 0.35678391959798994,
+      "auc_events_vs_null": 0.7826140204771469,
+      "n_pothole_events": 149,
+      "n_null_zones": 274,
+      "recall_ci95": [
+        0.229,
+        0.582
+      ]
+    },
+    "baseline|speed": {
+      "threshold": 4.649449088334063,
+      "pothole_recall": 0.20134228187919462,
+      "bump_flagged": 0.2663316582914573,
+      "auc_events_vs_null": 0.6249381843871423,
+      "n_pothole_events": 149,
+      "n_null_zones": 190,
+      "recall_ci95": [
+        0.071,
+        0.407
+      ]
+    },
+    "baseline|nospeed": {
+      "threshold": 4.479301111276146,
+      "pothole_recall": 0.24161073825503357,
+      "bump_flagged": 0.2964824120603015,
+      "auc_events_vs_null": 0.624210062215255,
+      "n_pothole_events": 149,
+      "n_null_zones": 274,
+      "recall_ci95": [
+        0.094,
+        0.38
+      ]
+    }
+  },
+  "decision": {
+    "speed": {
+      "diff_recall_peak_minus_press": -0.061,
+      "ci95": [
+        -0.228,
+        0.098
+      ],
+      "peak_wins": false
+    },
+    "nospeed": {
+      "diff_recall_peak_minus_press": 0.055,
+      "ci95": [
+        -0.132,
+        0.238
+      ],
+      "peak_wins": false
+    }
+  },
+  "adopt_peak": false,
+  "note": "event level, 10% null-zone false alarms; NOT comparable with window-level summary.md"
+}
