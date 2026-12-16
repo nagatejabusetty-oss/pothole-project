@@ -1,0 +1,10 @@
+pandas
+numpy
+pyarrow
+scikit-learn
+torch
+matplotlib
+joblib
+fastapi
+uvicorn
+pydantic
