@@ -66,7 +66,12 @@ def load_file(path: Path) -> pd.DataFrame:
         if c not in out.columns:
             out[c] = np.nan
     has_gps = out[["lat", "lon"]].notna().all(axis=1).any()
-    out["speed"] = speed_from_gps(out["time"], out["lat"], out["lon"]) if has_gps else np.nan
+    if has_gps:
+        out["speed"] = speed_from_gps(out["time"], out["lat"], out["lon"])
+    else:
+        out["speed"] = np.nan
+        out["lat"] = np.nan  # no half coordinates (rs_87 had latitude only)
+        out["lon"] = np.nan
     out["label"] = label_rows(t, df["annotation_text"])
     out["session_id"] = "rs_" + path.stem.split(" ")[0]
     out["source"] = "roadsens"
