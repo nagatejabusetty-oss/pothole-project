@@ -20,28 +20,27 @@ video 10, scalability/cost 5. The repo is worth 20 points: keep it clean and run
   files, summarising long logs, scanning big CSV folders. Never for edits or decisions.
 - Never print or `cat` a whole CSV. Use `head -5`, `wc -l`, or pandas `.info()` / `.describe()`.
 - Long workflows live in skills (`.claude/skills/`). Use them instead of re-planning:
-  - `dataset-adapter` → convert RoadSens / PVS / bike CSVs to the common format
+  - `dataset-adapter` → convert RoadSens / PVS CSVs to the common format
   - `train-evaluate` → windows, features, Random Forest, 1D-CNN, metrics, report
-  - `bike-data-merge` → merge Sensor Logger files + pillion labels by epoch time
 - Folder-specific rules auto-load from `.claude/rules/` (ai, backend, frontend).
 
 ## Folder layout
 
 ```
 ai/
-  adapters/        roadsens.py, pvs.py, bike.py  -> common format
+  adapters/        roadsens.py, pvs.py  -> common format
   preprocess.py    speed from GPS, gravity angle fix, label cleanup
-  features.py      2-sec windows -> feature table
+  features.py      2-sec windows -> feature table (backend IMPORTS this, never copies it)
   train_rf.py      Random Forest
   train_cnn.py     1D-CNN (PyTorch)
   evaluate.py      per-dataset metrics + confusion matrix
-  api.py           FastAPI POST /predict
-  models/          saved models (small files only)
+  models/          saved models (small files only, committed)
   reports/         metrics JSON + PNG plots (commit these, they are evidence)
-simulator/         replays a CSV -> /predict -> backend (acts like many phones)
-backend/           Node + Express + PostgreSQL/PostGIS
+simulator/         replays a CSV -> backend /predict (acts like many phones)
+backend/           ONE FastAPI app: /predict (loads ai/models/) + reports, potholes,
+                   notifications + PostgreSQL/PostGIS
 frontend/          React + Leaflet + Recharts
-data/raw/          roadsens/, pvs/, bike/   (NOT in git)
+data/raw/          roadsens/, pvs/   (NOT in git)
 data/processed/    common-format parquet     (NOT in git)
 docs/              idea doc, slides, video script
 ```
@@ -52,23 +51,21 @@ docs/              idea doc, slides, video script
 |---|---|---|
 | RoadSens-4M (Figshare, CC BY 4.0) | MAIN. Only source of pothole labels | 100 Hz. accel x/y/z (gravity removed), gravity x/y/z, gyro x/y/z, lat/lon, `seconds_elapsed`, `annotation_text` ("Pothole"/"Bump"). No speed column. City 10-20 km/h. One car. Little normal data. Labels ~4 s long → use start + ~2 s. Skip `99.csv` (broken). Zip at `~/Downloads/30341143.zip`, inner files are `.rar` |
 | PVS (Kaggle) | Teaches "NOT a pothole": bumps + normal road | NO pothole label. Use only bump + normal. Has speed. NO gravity column (estimate with slow moving average) and accel INCLUDES gravity. Several sensor positions: use dashboard. Check units (g vs m/s², deg/s vs rad/s) |
-| Our bike data (Sensor Logger) | Real target: highway speed, bike, Indian roads | Same app as RoadSens. Separate files (Accelerometer, Gravity, Gyroscope, Location with speed) + pillion Annotation file → merge by epoch time. Comes LATER |
 | OpenStreetMap | Filter only, never training | Remove toll gates / speed breakers from alerts |
 
 Classes: `pothole`, `bump`, `normal`.
 
-## Training plan (ONE model, mixed data)
+## Training plan (ONE model, TWO datasets)
 
-1. **Now:** train on RoadSens + PVS only.
-2. **Later:** add bike data, retrain, show "before vs after bike data" scores in README.
+Train on RoadSens + PVS only. Own highway/bike data = future work (say so in README:
+"trained on city / low-speed data; highway data is the next step").
 
-Split by session/ride, NEVER by row (neighbour windows leak answers):
+Split by session, NEVER by row (neighbour windows leak answers):
 
 | Dataset | Train | Test |
 |---|---|---|
 | RoadSens | 80% of sessions | 20% of sessions |
 | PVS | sessions 1-6 (bump + normal) | sessions 7-9 |
-| Bike | 70% of rides | 30% of rides |
 
 Flow: adapter per dataset → common format
 `time, ax, ay, az, gx, gy, gz, grav_x, grav_y, grav_z, lat, lon, speed, label, session_id, source`
@@ -83,10 +80,13 @@ Lat/lon and time are NOT model inputs (map + windowing only). Label is the targe
 ## Product flow
 
 ```
-simulator (replay CSV) -> FastAPI /predict -> Node+Express -> PostgreSQL+PostGIS
+simulator (replay CSV) -> FastAPI backend (/predict -> save report) -> PostgreSQL+PostGIS
   (cluster reports with ST_DWithin ~15 m) -> React + Leaflet map + Recharts
   -> notifications list, "Mark fixed" button
 ```
+
+- Until the real model is pushed, `/predict` returns a FAKE reply with the same shape:
+  `{label, confidence, severity, lat, lon}`. Swap in the real model later (one line).
 
 - Severity = peak vertical jolt. Growth over weeks is SIMULATED: say so in README.
 - PoC uses the Sensor Logger app. Production = light SDK inside delivery / cab apps.
@@ -98,20 +98,33 @@ simulator (replay CSV) -> FastAPI /predict -> Node+Express -> PostgreSQL+PostGIS
 - Day 2: connect parts, clustering, notifications.
 - Day 3 (19 Dec): README, idea doc, ≤10 slides, 2-min video, submit.
 
-Roles: A = AI model + FastAPI | B = Node/Express + PostGIS | C = React + Leaflet |
-D = bike data + idea doc (A helps on rides).
+Roles: A = AI model training (Mac, Claude Code) |
+B+C = FastAPI backend + PostGIS + React (Windows, Codex) | D = idea doc, slides, video.
+
+## Team setup (2 laptops, 2 AI tools)
+
+- Mac + Claude Code reads CLAUDE.md + `.claude/rules/`. Windows + Codex reads AGENTS.md.
+  Keep AGENTS.md in sync with this file.
+- Model handoff: A pushes `ai/models/*.joblib` (< 50 MB). Backend loads it. Never retrain
+  on the Windows side.
+- Same library versions: `backend/requirements.txt` pins scikit-learn, numpy, pandas,
+  joblib to the SAME versions as `ai/requirements.txt` (no torch unless CNN ships).
+- Use npm / Python commands, not bash or PowerShell scripts, so both OSes run the same.
+- Line endings: `.gitattributes` with `* text=auto eol=lf`.
 
 ## Commands
 
 ```
 # AI (Python 3.11)
 cd ai && python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+#   (Windows: .venv\Scripts\activate)
 python -m adapters.roadsens && python -m adapters.pvs
 python train_rf.py && python evaluate.py
-uvicorn api:app --reload --port 8000
 
-# Backend
-cd backend && npm install && npm run dev        # port 4000
+# Backend (FastAPI, Python 3.11)
+cd backend && python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+#   (Windows: .venv\Scripts\activate)
+uvicorn main:app --reload --port 4000
 # Frontend
 cd frontend && npm install && npm run dev       # port 5173
 ```
@@ -131,3 +144,4 @@ cd frontend && npm install && npm run dev       # port 5173
 
 - Never invent metrics. Every number in README must come from a file in `ai/reports/`.
 - Mark simulated parts clearly (growth over weeks, many vehicles via simulator).
+- Say clearly that training data is city / low-speed (RoadSens + PVS), not highway.

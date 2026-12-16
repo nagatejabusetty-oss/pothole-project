@@ -1,0 +1,10 @@
+# Same line endings on Mac and Windows
+* text=auto eol=lf
+
+# Binary files: never touch
+*.joblib binary
+*.pt binary
+*.pkl binary
+*.parquet binary
+*.png binary
+*.zip binary
