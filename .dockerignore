@@ -1,0 +1,12 @@
+.git
+data/
+**/.venv
+**/node_modules
+**/__pycache__
+**/dist
+**/.env
+**/.env.*
+deploy/.env.prod
+ai/models/cnn.pt
+*.zip
+*.rar
