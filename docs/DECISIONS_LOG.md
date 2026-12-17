@@ -96,3 +96,20 @@ Otherwise keep argmax. Single split, small n: report n for everything.
 - Speed comes from GPS `speed_mps` (km/h = x 3.6). Bands: slow < 30, mid 30-60, fast > 60.
 - Known limit: if a server dies mid-processing, the batch stays `received` (no re-queue). Fine for the PoC.
 - Model cost: about 14 ms per window -> about 6.5 s for a full 2-minute batch, in the background.
+
+## Backend Phase 3: clustering, status, lock decisions (17 Dec)
+- Status changes ONLY via `services/status.py change_status(conn, ...)`: checks the move against `ALLOWED`
+  (DB_SCHEMA.md flow), locks the row, sets `status_changed_at`, writes ONE `pothole_events` row, notifies.
+  Bad move -> `StatusError("cannot go from X to Y")` (API: 409). Creating a pothole is not a status change.
+- Lock scheme (no duplicate potholes across servers): grid cells of 0.001 deg (about 100 m). Each batch locks
+  the 3 x 3 cells around EVERY report it will save, all at once, in sorted order, after the per-vehicle lock.
+  Two reports within 15 m always share a cell, so they wait for each other. Fixed lock order = no deadlock.
+  Proof: the 4-thread test makes 2+ potholes with the cell lock removed (5 of 5 runs) and 1 with it.
+  Postgres refuses `FOR UPDATE` on a nearest-neighbour (`<->`) scan, so: find nearest id, then lock by id.
+- Threshold: `detected` counts all distinct vehicles; `fixed`/`rejected` count only vehicles whose report
+  `detected_at` is AFTER `status_changed_at` (a late upload of an old pass does not reopen).
+- Stats count only unfiltered reports. Pothole position = centroid of its reports; level = level of avg severity.
+- Growth: avg severity of the last 7 days vs before, same speed band, "now" = the new report's time.
+  Level goes up -> `severity_grew` to admins, at most once per pothole per 7 days. Skipped for fixed / rejected.
+- Notifications: admins get threshold_reached / reopened / confirmed / rejected / fixed; the assigned inspector
+  gets repair_scheduled. The person who made the change is not notified.

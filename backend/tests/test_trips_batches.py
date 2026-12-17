@@ -157,7 +157,7 @@ def test_fixture_pothole_batch_makes_one_report_with_gps_position(client, driver
         f"position should be GPS at the window centre (12.0001, 80.0), got {(rep['lat'], rep['lon'])}"
     assert abs(rep["severity"] - POTHOLE["expected"]["severity"]) < 1e-3, f"severity from the model: {rep}"
     assert rep["speed_band"] == "slow" and abs(rep["speed_kmh"] - 18.0) < 1e-3, f"5 m/s = 18 km/h: {rep}"
-    assert rep["filtered_reason"] is None and rep["pothole_id"] is None
+    assert rep["filtered_reason"] is None and rep["pothole_id"] is not None, "unfiltered report joins a pothole"
 
 
 def test_normal_window_makes_no_report(client, driver, make_trip, db):

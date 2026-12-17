@@ -5,7 +5,7 @@
 | 0 Setup | in progress (backend done) | backend: 5 passed | backend/phase-0 | backend: /health, migrate, test DB, model load. CI backend job done. Frontend part still to do |
 | 1 DB + auth + roles | done | backend: 28 passed | backend/phase-1-auth | all tables (001), settings seed (002), register/login/me, admin users, {"error"} format |
 | 2 Trips + batch + model | done | backend: 63 passed | backend/phase-2-ingest | vehicles, trips, batch upload (gzip, retry-safe), ingest steps 1-6, OSM filter, /predict |
-| 3 Cluster + status + notify | not started | - | - | |
+| 3 Cluster + status + notify | done | backend: 124 passed | backend/phase-3-cluster | clustering 15 m, threshold, 49 status pairs, reopen, growth, grid-cell lock (4-thread test) |
 | 4 Inspector + admin + dashboard API | not started | - | - | |
 | 5 Frontend base | not started | - | - | |
 | 6 Admin + inspector pages | not started | - | - | |

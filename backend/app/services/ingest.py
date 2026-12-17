@@ -2,7 +2,7 @@
 
     1 resample to 100 Hz   2 cut 2 s windows, step 0.25 s, skip gaps > 0.2 s   3 model on each window
     4 GPS at window centre (no fix -> drop)   5 merge one vehicle's pothole windows into reports
-    6 OSM filter (speed bump / toll gate)     7-10 clustering + status: app/services/cluster.py (phase 3)
+    6 OSM filter (speed bump / toll gate)     7-10 clustering, stats, status, growth: app/services/cluster.py
 
 Steps 1-4 are pure functions (no DB). Steps 5+ run in ONE transaction.
 """
@@ -13,6 +13,7 @@ import numpy as np
 
 from app.db import connect, get_setting
 from app.model import predict_window, severity_level
+from app.services.cluster import attach_report, lock_cells
 
 log = logging.getLogger(__name__)
 
@@ -118,7 +119,7 @@ def analyse(batch, min_confidence: float) -> tuple[int, int, list[dict]]:
     return len(starts), pothole_windows, hits
 
 
-# ---------- steps 5-6 (+ 7-10 hook): database ----------
+# ---------- steps 5-11: database ----------
 
 
 def _osm_reason(conn, lat, lon, radius_m) -> str | None:
@@ -151,22 +152,23 @@ def _merge_with_last_report(conn, vehicle_id, rep, detected_at, gap_s) -> int | 
     return row["id"]
 
 
-def after_report_saved(conn, report_id: int) -> None:
-    """Steps 7-10 (clustering, stats, status, growth). Filled in by phase 3."""
-
-
 def save_reports(conn, batch_id: int, batch, vehicle: dict, hits: list[dict]) -> int:
-    """Steps 5-6 (+ hook for 7-10). Caller owns the transaction. Returns reports created."""
+    """Steps 5-10. Caller owns the transaction. Returns reports created.
+    Lock order (always the same, so no deadlock): this vehicle, then every grid cell of the batch."""
     gap_s = get_setting(conn, "merge_gap_s")
     filter_m = get_setting(conn, "filter_radius_m")
+    reports = merge_hits(hits, gap_s)
     conn.execute("SELECT pg_advisory_xact_lock(%s)", (VEHICLE_LOCK_NS + vehicle["id"],))
+    lock_cells(conn, [(r["lat"], r["lon"]) for r in reports])
     created = 0
-    for rep in merge_hits(hits, gap_s):
+    for rep in reports:
         detected_at = batch.started_at + timedelta(milliseconds=rep["centre_ms"])
         first_at = batch.started_at + timedelta(milliseconds=rep["first_ms"])
         merged_id = _merge_with_last_report(conn, vehicle["id"], rep, first_at, gap_s)
         if merged_id is not None:
-            after_report_saved(conn, merged_id)
+            if conn.execute("SELECT filtered_reason FROM reports WHERE id = %s",
+                            (merged_id,)).fetchone()["filtered_reason"] is None:
+                attach_report(conn, merged_id)
             continue
         kmh = None if rep["speed_mps"] is None else rep["speed_mps"] * 3.6
         reason = _osm_reason(conn, rep["lat"], rep["lon"], filter_m)
@@ -181,7 +183,7 @@ def save_reports(conn, batch_id: int, batch, vehicle: dict, hits: list[dict]) ->
         ).fetchone()["id"]
         created += 1
         if reason is None:  # filtered reports never join a pothole
-            after_report_saved(conn, rid)
+            attach_report(conn, rid)
     return created
 
 
