@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api } from "../api";
 import { useAuth } from "../auth";
-import { Button, Card, Empty, ErrorBox, Field, Loading } from "../components/ui";
+import { Button, Card, Empty, ErrorBox, Field, Loading, Select } from "../components/ui";
 import { useApi } from "../hooks/useApi";
 
 const ROLE_STYLE = { admin: "text-amber-400", inspector: "text-sky-400", driver: "text-slate-300" };
@@ -35,10 +35,10 @@ function NewUser({ onDone }) {
         <Field id="nu-password" label="Password (8+ characters)" type="password" minLength={8} required value={f.password} onChange={set("password")} />
         <label className="block text-sm text-slate-300">
           Role
-          <select value={f.role} onChange={set("role")} className="mt-1 min-h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3">
+          <Select wrapClassName="mt-1" value={f.role} onChange={set("role")}>
             <option value="inspector">Inspector</option>
             <option value="admin">Admin</option>
-          </select>
+          </Select>
         </label>
         <ErrorBox error={error} />
         {ok && <p className="text-sm text-emerald-400">{ok}</p>}

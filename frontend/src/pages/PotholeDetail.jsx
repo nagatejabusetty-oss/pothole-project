@@ -8,11 +8,11 @@ import { useAuth } from "../auth";
 import { SeverityBadge, STATUS_LABEL, StatusBadge } from "../components/Badges";
 import HistoryChart from "../components/HistoryChart";
 import PotholeMap from "../components/PotholeMap";
-import { Button, Card, Empty, ErrorBox, Loading } from "../components/ui";
+import { Button, Card, Empty, ErrorBox, Loading, Select } from "../components/ui";
 import { fmtDate, fmtNum, mapsLink } from "../format";
 import { useApi } from "../hooks/useApi";
 
-const input = "min-h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-slate-100";
+const input = "min-h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-base text-slate-100";
 
 function useAction(reload) {
   const [error, setError] = useState(null);
@@ -64,12 +64,12 @@ function InspectionForm({ id, reload }) {
         </fieldset>
         <label className="block text-sm text-slate-300">
           Observed level (optional)
-          <select value={level} onChange={(e) => setLevel(e.target.value)} className={`${input} mt-1`}>
+          <Select wrapClassName="mt-1" value={level} onChange={(e) => setLevel(e.target.value)}>
             <option value="">-</option>
             <option value="low">Low</option>
             <option value="medium">Medium</option>
             <option value="high">High</option>
-          </select>
+          </Select>
         </label>
         <label className="block text-sm text-slate-300">
           Notes (optional)
@@ -91,10 +91,10 @@ function AssignForm({ p, reload }) {
     <div className="space-y-2">
       <label className="block text-sm text-slate-300">
         Inspector
-        <select value={who} onChange={(e) => setWho(e.target.value)} className={`${input} mt-1`}>
+        <Select wrapClassName="mt-1" value={who} onChange={(e) => setWho(e.target.value)}>
           <option value="">Choose...</option>
           {inspectors.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-        </select>
+        </Select>
       </label>
       <ErrorBox error={error || users.error} />
       <Button variant="secondary" className="w-full" disabled={!who || busy}
@@ -111,7 +111,8 @@ function ScheduleForm({ p, reload }) {
     <div className="space-y-2">
       <label className="block text-sm text-slate-300">
         Repair by
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={`${input} mt-1`} />
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)}
+          className={`${input} mt-1 [&::-webkit-date-and-time-value]:text-left`} />
       </label>
       <ErrorBox error={error} />
       <Button className="w-full" disabled={!date || busy}

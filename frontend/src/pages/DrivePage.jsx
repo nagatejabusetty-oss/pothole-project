@@ -4,7 +4,7 @@ import { AlertTriangle, MapPin, Play, Square, Smartphone } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import PotholeMap from "../components/PotholeMap";
-import { Button, Card, ErrorBox, Loading } from "../components/ui";
+import { Button, Card, ErrorBox, Loading, Select } from "../components/ui";
 import { nearestWarning } from "../drive/geo";
 import { sendBatch } from "../drive/gzip";
 import { startLoop } from "../drive/loop";
@@ -17,7 +17,7 @@ import { DEFAULT_CENTRE } from "../config";
 const BATCH_MS = 120_000;
 const WARN_M = 300; // same as the warn_radius_m setting
 const TYPES = ["car", "bike", "auto", "bus", "truck"];
-const input = "min-h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-slate-100";
+const input = "min-h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-base text-slate-100";
 
 const mmss = (ms) => {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -67,11 +67,11 @@ function AddVehicle({ onAdded, first }) {
   return (
     <form onSubmit={add} className="space-y-3">
       {first && <p className="text-slate-300">Add your vehicle first.</p>}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 items-end gap-2">
         <label className="text-sm text-slate-300">Vehicle type
-          <select value={type} onChange={(e) => setType(e.target.value)} className={`${input} mt-1`}>
+          <Select tall wrapClassName="mt-1" value={type} onChange={(e) => setType(e.target.value)}>
             {TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
-          </select>
+          </Select>
         </label>
         <label className="text-sm text-slate-300">Number plate (optional)
           <input value={label} maxLength={50} onChange={(e) => setLabel(e.target.value)} className={`${input} mt-1`} />
@@ -277,11 +277,11 @@ export default function DrivePage() {
             {list.length > 0 && !adding && (
               <div className="flex items-end gap-2">
                 <label className="flex-1 text-sm text-slate-300">Vehicle
-                  <select value={vid} disabled={!!openTrip} onChange={(e) => setVehicleId(e.target.value)} className={`${input} mt-1`}>
+                  <Select tall wrapClassName="mt-1" value={vid} disabled={!!openTrip} onChange={(e) => setVehicleId(e.target.value)}>
                     {list.map((v) => <option key={v.id} value={v.id}>{v.type}{v.label ? ` · ${v.label}` : ""}</option>)}
-                  </select>
+                  </Select>
                 </label>
-                {!openTrip && <Button variant="ghost" onClick={() => setAdding(true)}>+ Add</Button>}
+                {!openTrip && <Button variant="ghost" className="min-h-12" onClick={() => setAdding(true)}>+ Add</Button>}
               </div>
             )}
             {(list.length === 0 || adding) && (

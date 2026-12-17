@@ -3,7 +3,7 @@ import { useState } from "react";
 import { STATUS_LABEL, STATUSES } from "../components/Badges";
 import PotholeList from "../components/PotholeList";
 import PotholeMap from "../components/PotholeMap";
-import { Button, Card, Empty, ErrorBox, Loading } from "../components/ui";
+import { Button, Card, Empty, ErrorBox, Loading, Select } from "../components/ui";
 import { fmtNum } from "../format";
 import { DEFAULT_CENTRE } from "../config";
 import { useApi } from "../hooks/useApi";
@@ -89,10 +89,10 @@ export default function AdminDashboard() {
         <Card title="Potholes">
           <label className="mb-3 flex items-center gap-2 text-sm text-slate-300">
             Show
-            <select value={filter} onChange={(e) => setFilter(e.target.value)} className="min-h-10 rounded-lg border border-slate-700 bg-slate-950 px-2">
+            <Select wrapClassName="w-56 max-w-full" value={filter} onChange={(e) => setFilter(e.target.value)}>
               <option value="">All statuses</option>
               {STATUSES.map((k) => <option key={k} value={k}>{STATUS_LABEL[k]}</option>)}
-            </select>
+            </Select>
           </label>
           {list.loading && !list.data ? <Loading /> : list.error && !list.data ? <ErrorBox error={list.error} /> :
             potholes.length === 0 ? <Empty text="No potholes here yet." /> :

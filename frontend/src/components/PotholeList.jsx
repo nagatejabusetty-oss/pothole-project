@@ -55,7 +55,7 @@ export default function PotholeList({ potholes, linkTo, label = "Potholes" }) {
           <tr>
             {COLS.map((c) => (
               <th key={c.key} className="border-b border-slate-800 p-2 font-medium">
-                <button className="inline-flex items-center gap-1 hover:text-slate-100" onClick={() => toggle(c.key)}>
+                <button className="inline-flex items-center gap-1 whitespace-nowrap hover:text-slate-100" onClick={() => toggle(c.key)}>
                   {c.label} <ArrowDownUp className="size-3" aria-hidden />
                 </button>
               </th>

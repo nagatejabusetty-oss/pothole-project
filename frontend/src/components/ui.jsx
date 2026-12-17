@@ -1,5 +1,5 @@
 // Small shared pieces: loading / empty / error messages, cards, buttons, badges.
-import { AlertTriangle, Inbox, Loader2 } from "lucide-react";
+import { AlertTriangle, ChevronDown, Inbox, Loader2 } from "lucide-react";
 
 export function Loading({ text = "Loading..." }) {
   return (
@@ -48,6 +48,22 @@ export function Button({ variant = "primary", className = "", ...props }) {
       className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}
       {...props}
     />
+  );
+}
+
+// Dropdown with our own arrow: same place on every browser, never covers the text.
+// text-base = 16 px, so iPhone Safari does not zoom in. tall = 48 px (driver page), else 44 px.
+export function Select({ tall = false, wrapClassName = "", children, ...props }) {
+  return (
+    <div className={`relative ${wrapClassName}`}>
+      <select
+        className={`${tall ? "min-h-12" : "min-h-11"} w-full appearance-none truncate rounded-xl border border-slate-700 bg-slate-950 py-2 pl-3 pr-10 text-base text-slate-100 disabled:opacity-60`}
+        {...props}
+      >
+        {children}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-slate-400" aria-hidden />
+    </div>
   );
 }
 
