@@ -103,6 +103,7 @@ driver web app / simulator (batch every 2 min) -> FastAPI (model -> reports) -> 
 ## Plan
 
 Web app: build in phases with tests first: `docs/BUILD_PLAN.md`, progress in `docs/PROGRESS.md`.
+All API routes are documented in `docs/API_ROUTES.md` (update it with every route change).
 
 
 - Day 1: each part works alone (model + /predict, backend + DB, map UI, data collection).

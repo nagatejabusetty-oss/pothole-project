@@ -39,6 +39,9 @@ One React app, three role views. API list: `.claude/rules/backend.md`.
 - Respect phone safe areas (notch): `env(safe-area-inset-*)`.
 
 ## Pages
+API calls: use ONLY routes listed in `docs/API_ROUTES.md`, with the bodies and errors shown there.
+If a page needs a route that is missing, ask for it on the backend first; do not guess.
+
 ```
 /login, /register            everyone (register = driver)
 /drive                       driver

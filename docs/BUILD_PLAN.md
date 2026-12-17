@@ -29,7 +29,9 @@ must be enough to find the bug without reading the whole code.
     (text, buttons, redirects), not internal state. Mock `fetch`, not components.
 11. **CI**: `.github/workflows/ci.yml` runs backend tests (with a `postgis/postgis:16-3.4`
     service) and frontend tests on every push. A red CI = do not merge.
-12. Commit at the end of each phase on its own branch: `backend/phase-2-ingest`, `frontend/phase-5-auth`.
+12. **Routes doc**: each new route gets its row + details block in `docs/API_ROUTES.md` in the
+    same commit. `test_api_routes_doc.py` checks every route in the FastAPI app is listed there.
+13. Commit at the end of each phase on its own branch: `backend/phase-2-ingest`, `frontend/phase-5-auth`.
 
 ## Phases
 
@@ -41,6 +43,8 @@ Tests:
 - migrate runs twice without error (safe to run again); PostGIS extension exists
 - `predict_window` loads and labels one fixture pothole window as `pothole`
 - frontend: app renders the title
+- `test_api_routes_doc.py`: every route in `app.routes` (except FastAPI's own /docs, /openapi.json)
+  has a row in `docs/API_ROUTES.md`; fails with the list of missing routes
 
 ### Phase 1 - Database + auth + roles (backend)
 Build: migration `001_init.sql` from `docs/DB_SCHEMA.md`, settings seed, register / login / me,
