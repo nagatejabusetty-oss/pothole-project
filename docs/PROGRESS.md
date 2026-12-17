@@ -7,7 +7,7 @@
 | 2 Trips + batch + model | done | backend: 63 passed | backend/phase-2-ingest | vehicles, trips, batch upload (gzip, retry-safe), ingest steps 1-6, OSM filter, /predict |
 | 3 Cluster + status + notify | done | backend: 124 passed | backend/phase-3-cluster | clustering 15 m, threshold, 49 status pairs, reopen, growth, grid-cell lock (4-thread test) |
 | 4 Inspector + admin + dashboard API | done | backend: 165 passed | backend/phase-4-apis | all 28 routes done; smoke-tested with real uvicorn + curl |
-| 5 Frontend base | not started | - | - | |
+| 5 Frontend base | done | frontend: 16 passed | frontend/phase-5-auth | api.js (JWT, 401 -> /login), login/register, role routing, dark layouts (driver bottom nav, admin sidebar/menu, inspector both) |
 | 6 Admin + inspector pages | not started | - | - | |
 | 7 Driver page + sensors | not started | - | - | |
 | 8 Simulator + seed + e2e | backend done | backend: 169 passed | backend/phase-8-seed-sim | seed (twice-safe), simulator (real HTTP), e2e 3 drivers -> fixed. Join with frontend still to do |
