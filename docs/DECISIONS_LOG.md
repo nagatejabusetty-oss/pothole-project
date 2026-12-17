@@ -141,3 +141,24 @@ Otherwise keep argmax. Single split, small n: report n for everything.
 - `tests/e2e/test_e2e.py`: TestClient by default; `API_URL` + `E2E_ADMIN_EMAIL/PASSWORD` runs it against a server
   (Phase 9). Uses a random spot so a shared server's data does not interfere.
 - Docker image checked locally: no `.env` inside, model loads with no version warning, migrate on start, /health ok.
+
+## Frontend: A builds it (17 Dec)
+- B could not finish the frontend, so A builds it with Claude Code on the Mac (same rules: `.claude/rules/frontend.md`,
+  phases 0, 5, 6, 7 of BUILD_PLAN, test first).
+- Tailwind 4: theme colours live in ONE `@theme` block in `src/index.css` (Tailwind 4 has no tailwind.config.js by
+  default). Same idea as the rule: change a colour in one place.
+- Exact versions in package.json; CI and Docker build with Node 22. The Linux (Alpine) Docker build was checked
+  on day 1, so a Mac-only lockfile problem cannot surprise the AWS deploy.
+
+## Frontend phases 5-7 (17 Dec)
+- Map tiles: CARTO Dark Matter now answers "API KEY REQUIRED" (seen in a headless Chrome screenshot).
+  Use free OpenStreetMap tiles + a CSS invert filter for the dark look. Credit "© OpenStreetMap contributors".
+  For heavy production traffic use a tile provider with a key (OSM tile policy = light use only).
+- Table vs cards (phone) is chosen in JS with matchMedia, so tests can check it (jsdom has no CSS).
+- Admin / inspector / driver pages are lazy-loaded: login page JS is 89 kB gzip.
+- Driver upload: gzip with CompressionStream (2-min batch ~1 MB JSON -> ~0.15 MB). Queue + next seq in
+  localStorage per trip, so a reload never reuses or skips a seq. 4xx (not 401/408/429) = drop the batch
+  (the server will never accept it); network / 5xx = keep and retry with the same seq.
+- Driver warning uses the phone's own distance to each confirmed pothole (300 m), refreshed on every GPS fix;
+  the nearby list is refetched every minute.
+- Leaflet is replaced by a stub in unit tests; the real map was checked in headless Chrome.

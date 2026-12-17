@@ -22,7 +22,7 @@ One React app, three role views. API list: `.claude/rules/backend.md`.
   muted text `slate-400`, primary buttons `amber-500` with dark text (road / warning feel).
 - Severity: low = `yellow-400`, medium = `orange-500`, high = `red-500`. Always add a text badge
   too (never colour only). Status badges: one colour per status, same everywhere.
-- Map: dark tiles (CARTO Dark Matter, credit OSM + CARTO) so it matches the theme.
+- Map: dark tiles so it matches the theme: OpenStreetMap tiles + CSS invert filter (`.dark-tiles`), credit OSM. (CARTO now needs an API key: changed 17 Dec.)
 - Rounded corners (`rounded-xl`), soft shadows, enough spacing. Font: system font stack.
 - Text contrast at least 4.5:1. Visible focus rings for keyboard users.
 - Put colours in `tailwind.config.js` theme (e.g. `severity.low`) so they are changed in one place.
