@@ -72,8 +72,10 @@ def client():
 
 @pytest.fixture
 def db(test_db):
-    """A plain connection for checking rows directly (autocommit)."""
-    with psycopg.connect(test_db, autocommit=True) as conn:
+    """A plain connection for checking rows directly (autocommit, rows as dicts)."""
+    from psycopg.rows import dict_row
+
+    with psycopg.connect(test_db, autocommit=True, row_factory=dict_row) as conn:
         yield conn
 
 

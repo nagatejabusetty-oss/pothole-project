@@ -18,12 +18,12 @@ Status column: `planned` -> `done` (built + tested).
 | 2 | POST | /auth/register | public | sign up as driver | /register | done |
 | 3 | POST | /auth/login | public | get token | /login | done |
 | 4 | GET | /auth/me | any | current user | all (on load) | done |
-| 5 | POST | /vehicles | driver | add my vehicle | /drive | planned |
-| 6 | GET | /vehicles/me | driver | my vehicles | /drive | planned |
-| 7 | POST | /trips | driver | start trip | /drive | planned |
-| 8 | POST | /trips/{id}/batches | driver | upload 2-min sensor batch | /drive | planned |
-| 9 | POST | /trips/{id}/end | driver | stop trip | /drive | planned |
-| 10 | GET | /trips/{id}/batches | driver, admin | upload + processing status | /drive | planned |
+| 5 | POST | /vehicles | driver | add my vehicle | /drive | done |
+| 6 | GET | /vehicles/me | driver | my vehicles | /drive | done |
+| 7 | POST | /trips | driver | start trip | /drive | done |
+| 8 | POST | /trips/{id}/batches | driver | upload 2-min sensor batch | /drive | done |
+| 9 | POST | /trips/{id}/end | driver | stop trip | /drive | done |
+| 10 | GET | /trips/{id}/batches | driver, admin | upload + processing status | /drive | done |
 | 11 | GET | /potholes/nearby | any | potholes within radius (drivers: confirmed only) | /drive, /admin | planned |
 | 12 | GET | /potholes | inspector, admin | list with status / bbox filter | /admin, /inspect | planned |
 | 13 | GET | /potholes/{id} | inspector, admin | pothole + reports + inspections + history | /admin/potholes/:id, /inspect/:id | planned |
@@ -41,7 +41,7 @@ Status column: `planned` -> `done` (built + tested).
 | 25 | PATCH | /admin/users/{id} | admin | activate / deactivate | /admin/users | done |
 | 26 | GET | /admin/settings | admin | all settings | /admin/settings | planned |
 | 27 | PUT | /admin/settings/{key} | admin | change a setting | /admin/settings | planned |
-| 28 | POST | /predict | admin | test the model on one window | - | planned |
+| 28 | POST | /predict | admin | test the model on one window | - | done |
 
 ## Route details
 
@@ -145,14 +145,82 @@ Errors: 404 user not found, 422 bad body, 403 not admin
 Notes for frontend: a deactivated user's token stops working at once (401).
 ```
 
-### Already decided: POST /trips/{id}/batches  (#8)
+### POST /vehicles  (#5)
+```
+Role: driver
+Request body:
+  { "type": "car", "label": "KA01", "simulated": false }     (type: car | bike | auto | bus | truck; label optional)
+Response 201:
+  { "id": 4, "type": "car", "label": "KA01", "simulated": false, "created_at": "2026-12-17T08:00:00Z" }
+Errors: 401, 403 not a driver, 422 unknown type / label > 50 chars
+Notes for frontend: "simulated" is only for the simulator; the driver page never sends it.
+```
+
+### GET /vehicles/me  (#6)
+```
+Role: driver
+Response 200: [ { "id": 4, "type": "car", "label": "KA01", "simulated": false, "created_at": "..." } ]
+Errors: 401, 403 not a driver
+Notes for frontend: empty list -> ask the driver to add a vehicle before Start.
+```
+
+### POST /trips  (#7)
+```
+Role: driver (own vehicle only)
+Request body:
+  { "vehicle_id": 4 }
+Response 201:
+  { "id": 9, "vehicle_id": 4, "status": "active", "started_at": "2026-12-17T08:00:00Z",
+    "ended_at": null, "simulated": false }
+Errors: 404 vehicle not found / not mine, 403 not a driver, 422 bad body
+```
+
+### POST /trips/{id}/batches  (#8)
 ```
 Role: driver (own trip only)
-Request body:  see ".claude/rules/backend.md -> Batch upload"
+Request body (JSON, may be gzip with header Content-Encoding: gzip):
+  { "seq": 7, "started_at": "2026-12-17T08:00:00+00:00", "ended_at": "2026-12-17T08:02:00+00:00",
+    "samples": { "t": [0, 10, 20, ...],                       // ms since started_at, always increasing
+                 "ax": [...], "ay": [...], "az": [...],        // m/s2 WITHOUT gravity
+                 "gx": [...], "gy": [...], "gz": [...],        // rad/s (convert deg/s on the phone!)
+                 "grav_x": [...], "grav_y": [...], "grav_z": [...] },
+    "gps": [ { "t": 0, "lat": 12.0, "lon": 80.0, "speed_mps": 5.0 }, ... ] }   // gps may be []
 Response 202:
   { "batch_id": 41, "seq": 7, "status": "received" }
-Errors: 404 trip not found / not mine, 409 trip already ended, 413 body too big,
-        422 arrays of different length or > 150 s
-Notes for frontend: same seq again is safe (returns the first answer). Keep failed
-batches in a queue and retry with the same seq.
+Errors: 404 trip not found / not mine, 409 trip already ended, 413 body over 5 MB (or over 25 MB unzipped),
+        422 arrays of different length / t not increasing / > 150 s / timezone missing in times
+Notes for frontend: same seq again is safe: returns the FIRST batch_id and status, never counted twice.
+  Keep failed uploads in a queue and retry with the SAME seq. Times need a timezone (use toISOString()).
+  Processing runs after the reply; poll GET /trips/{id}/batches to see "processed".
+```
+
+### POST /trips/{id}/end  (#9)
+```
+Role: driver (own trip only)
+Response 200: the trip with "status": "ended" and "ended_at" set
+Errors: 404 trip not found / not mine, 409 trip already ended
+Notes for frontend: send any queued batches BEFORE ending (uploads to an ended trip get 409).
+```
+
+### GET /trips/{id}/batches  (#10)
+```
+Role: driver (own trip) or admin (any trip)
+Response 200:
+  [ { "id": 41, "seq": 1, "started_at": "...", "ended_at": "...", "raw_rate_hz": 100.0,
+      "sample_count": 200, "window_count": 1, "pothole_windows": 1, "reports": 1,
+      "status": "processed", "error": null, "created_at": "..." } ]           (ordered by seq)
+Errors: 404 trip not found / not mine
+Notes for frontend: status received -> processed | failed. "reports" = pothole reports from this batch.
+```
+
+### POST /predict  (#28)
+```
+Role: admin
+Request body:
+  { "samples": { "ax": [200 numbers], "ay": [...], "az": [...], "gx": [...], "gy": [...], "gz": [...],
+                 "grav_x": [...], "grav_y": [...], "grav_z": [...] }, "lat": 1.5, "lon": 2.5 }
+Response 200:
+  { "label": "pothole", "confidence": 1.0, "severity": 2.046, "lat": 1.5, "lon": 2.5 }
+Errors: 422 wrong length / missing channel / NaN, 403 not admin
+Notes for frontend: test tool only. Do not show accuracy numbers in the UI.
 ```

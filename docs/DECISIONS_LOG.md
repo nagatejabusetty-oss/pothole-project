@@ -81,3 +81,18 @@ Otherwise keep argmax. Single split, small n: report n for everything.
 - Emails stored lower-case (duplicate check ignores case). Passwords: bcrypt via pwdlib, cost 12 (tests use 4).
 - Migrations: `001_init.sql` = all tables at once (from DB_SCHEMA.md); `002_seed_settings.sql` uses
   `ON CONFLICT DO NOTHING` so a rerun never undoes an admin's change. Tests re-seed settings after each test.
+
+## Backend Phase 2: batch pipeline decisions (17 Dec)
+- Upload: body read by hand (max 5 MB on the wire, max 25 MB after gzip, so a zip bomb fails) then pydantic.
+  Save as `received`, reply 202, process in a FastAPI BackgroundTask. Raw samples are never stored.
+- Retry safety: `(trip_id, seq)` UNIQUE + `INSERT ... ON CONFLICT DO NOTHING`; a retry returns the first row
+  and is never processed again. Checked before the "trip ended" 409, so a late retry still gets its answer.
+- Windows: 100 Hz grid by linear interpolation, 200 samples, step 25. A window is skipped if it covers a raw
+  gap > 0.2 s. GPS: interpolated at the window centre; nearest fix must be within 5 s, else the window is dropped.
+- Merge: one vehicle's pothole windows with centres <= `merge_gap_s` apart = one report (position / time / speed
+  of the strongest window, max severity, max confidence). Batch edge: also merged into the vehicle's last
+  report if <= `merge_gap_s` in time AND <= 15 m. A per-vehicle `pg_advisory_xact_lock` stops two batches of
+  the same vehicle racing on this.
+- Speed comes from GPS `speed_mps` (km/h = x 3.6). Bands: slow < 30, mid 30-60, fast > 60.
+- Known limit: if a server dies mid-processing, the batch stays `received` (no re-queue). Fine for the PoC.
+- Model cost: about 14 ms per window -> about 6.5 s for a full 2-minute batch, in the background.

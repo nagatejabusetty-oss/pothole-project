@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.db import close_pool
 from app.errors import add_error_handlers
-from app.routers import admin, auth
+from app.routers import admin, auth, predict, trips, vehicles
 
 
 @asynccontextmanager
@@ -28,6 +28,9 @@ add_error_handlers(app)
 
 app.include_router(auth.router)
 app.include_router(admin.router)
+app.include_router(vehicles.router)
+app.include_router(trips.router)
+app.include_router(predict.router)
 
 
 @app.get("/health")
