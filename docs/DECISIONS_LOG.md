@@ -141,3 +141,11 @@ Otherwise keep argmax. Single split, small n: report n for everything.
 - `tests/e2e/test_e2e.py`: TestClient by default; `API_URL` + `E2E_ADMIN_EMAIL/PASSWORD` runs it against a server
   (Phase 9). Uses a random spot so a shared server's data does not interfere.
 - Docker image checked locally: no `.env` inside, model loads with no version warning, migrate on start, /health ok.
+
+## Frontend: A builds it (17 Dec)
+- B could not finish the frontend, so A builds it with Claude Code on the Mac (same rules: `.claude/rules/frontend.md`,
+  phases 0, 5, 6, 7 of BUILD_PLAN, test first).
+- Tailwind 4: theme colours live in ONE `@theme` block in `src/index.css` (Tailwind 4 has no tailwind.config.js by
+  default). Same idea as the rule: change a colour in one place.
+- Exact versions in package.json; CI and Docker build with Node 22. The Linux (Alpine) Docker build was checked
+  on day 1, so a Mac-only lockfile problem cannot surprise the AWS deploy.

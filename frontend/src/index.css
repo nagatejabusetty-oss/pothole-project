@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/* All theme colours in ONE place (Tailwind 4 uses @theme instead of tailwind.config.js). */
+@theme {
+  --color-severity-low: var(--color-yellow-400);
+  --color-severity-medium: var(--color-orange-500);
+  --color-severity-high: var(--color-red-500);
+
+  --color-status-detected: var(--color-slate-400);
+  --color-status-pending_inspection: var(--color-sky-400);
+  --color-status-confirmed: var(--color-red-500);
+  --color-status-rejected: var(--color-zinc-500);
+  --color-status-repair_scheduled: var(--color-violet-400);
+  --color-status-fixed: var(--color-emerald-400);
+  --color-status-reopened: var(--color-pink-400);
+}
+
+html, body, #root { height: 100%; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+/* phone notch / home bar */
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+.safe-top { padding-top: env(safe-area-inset-top); }
+
+:focus-visible { outline: 2px solid var(--color-amber-400); outline-offset: 2px; }
+
+/* Leaflet needs its own CSS; dark popups to match the theme */
+.leaflet-container { background: var(--color-slate-900); font: inherit; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--color-slate-900); color: var(--color-slate-100); }

@@ -2,7 +2,7 @@
 
 | phase | status | tests | branch | notes |
 |---|---|---|---|---|
-| 0 Setup | in progress (backend done) | backend: 5 passed | backend/phase-0 | backend: /health, migrate, test DB, model load. CI backend job done. Frontend part still to do |
+| 0 Setup | done | backend: 5, frontend: 1 passed | backend/phase-0, frontend/phase-0 | backend: /health, migrate, test DB, model load. Frontend: Vite + React + Tailwind 4 (dark), Vitest, CI both jobs |
 | 1 DB + auth + roles | done | backend: 28 passed | backend/phase-1-auth | all tables (001), settings seed (002), register/login/me, admin users, {"error"} format |
 | 2 Trips + batch + model | done | backend: 63 passed | backend/phase-2-ingest | vehicles, trips, batch upload (gzip, retry-safe), ingest steps 1-6, OSM filter, /predict |
 | 3 Cluster + status + notify | done | backend: 124 passed | backend/phase-3-cluster | clustering 15 m, threshold, 49 status pairs, reopen, growth, grid-cell lock (4-thread test) |
@@ -18,7 +18,7 @@ Known problems (open bugs, skipped items) go here so the next session sees them.
 
 ## Known problems
 
-- Phase 0: frontend part (Vite + React + Tailwind, Vitest) not built yet. CI has the backend job only; add the frontend job.
+- Frontend is built by A (B could not finish it).
 - Backend tests print a Starlette warning (`httpx` with TestClient is deprecated). Harmless for now.
 - Backend: if a server dies while a batch is processing, the batch stays `received` (no automatic retry).
 - Backend: `backend/.env` must have `JWT_SECRET` (32+ chars), else login answers 500.
