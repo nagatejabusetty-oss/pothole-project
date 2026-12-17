@@ -24,23 +24,23 @@ Status column: `planned` -> `done` (built + tested).
 | 8 | POST | /trips/{id}/batches | driver | upload 2-min sensor batch | /drive | done |
 | 9 | POST | /trips/{id}/end | driver | stop trip | /drive | done |
 | 10 | GET | /trips/{id}/batches | driver, admin | upload + processing status | /drive | done |
-| 11 | GET | /potholes/nearby | any | potholes within radius (drivers: confirmed only) | /drive, /admin | planned |
-| 12 | GET | /potholes | inspector, admin | list with status / bbox filter | /admin, /inspect | planned |
-| 13 | GET | /potholes/{id} | inspector, admin | pothole + reports + inspections + history | /admin/potholes/:id, /inspect/:id | planned |
-| 14 | GET | /potholes/{id}/history | inspector, admin | severity over time by speed band | /admin/potholes/:id | planned |
-| 15 | GET | /inspections/queue | inspector, admin | potholes to inspect | /inspect | planned |
-| 16 | POST | /potholes/{id}/inspections | inspector, admin | mark real / fake | /inspect/:id | planned |
-| 17 | PATCH | /potholes/{id}/assign | admin | assign inspector | /admin/potholes/:id | planned |
-| 18 | PATCH | /potholes/{id}/schedule-repair | admin | set repair date | /admin/potholes/:id | planned |
-| 19 | PATCH | /potholes/{id}/fixed | inspector, admin | mark fixed | /inspect/:id, /admin/potholes/:id | planned |
-| 20 | GET | /dashboard/summary | inspector, admin | counts within radius | /admin | planned |
-| 21 | GET | /notifications | any | my notifications | bell (all) | planned |
-| 22 | PATCH | /notifications/{id}/read | any | mark read | bell (all) | planned |
+| 11 | GET | /potholes/nearby | any | potholes within radius (drivers: confirmed only) | /drive, /admin | done |
+| 12 | GET | /potholes | inspector, admin | list with status / bbox filter | /admin, /inspect | done |
+| 13 | GET | /potholes/{id} | inspector, admin | pothole + reports + inspections + history | /admin/potholes/:id, /inspect/:id | done |
+| 14 | GET | /potholes/{id}/history | inspector, admin | severity over time by speed band | /admin/potholes/:id | done |
+| 15 | GET | /inspections/queue | inspector, admin | potholes to inspect | /inspect | done |
+| 16 | POST | /potholes/{id}/inspections | inspector, admin | mark real / fake | /inspect/:id | done |
+| 17 | PATCH | /potholes/{id}/assign | admin | assign inspector | /admin/potholes/:id | done |
+| 18 | PATCH | /potholes/{id}/schedule-repair | admin | set repair date | /admin/potholes/:id | done |
+| 19 | PATCH | /potholes/{id}/fixed | inspector, admin | mark fixed | /inspect/:id, /admin/potholes/:id | done |
+| 20 | GET | /dashboard/summary | inspector, admin | counts within radius | /admin | done |
+| 21 | GET | /notifications | any | my notifications | bell (all) | done |
+| 22 | PATCH | /notifications/{id}/read | any | mark read | bell (all) | done |
 | 23 | GET | /admin/users | admin | list users | /admin/users | done |
 | 24 | POST | /admin/users | admin | create inspector / admin | /admin/users | done |
 | 25 | PATCH | /admin/users/{id} | admin | activate / deactivate | /admin/users | done |
-| 26 | GET | /admin/settings | admin | all settings | /admin/settings | planned |
-| 27 | PUT | /admin/settings/{key} | admin | change a setting | /admin/settings | planned |
+| 26 | GET | /admin/settings | admin | all settings | /admin/settings | done |
+| 27 | PUT | /admin/settings/{key} | admin | change a setting | /admin/settings | done |
 | 28 | POST | /predict | admin | test the model on one window | - | done |
 
 ## Route details
@@ -223,4 +223,153 @@ Response 200:
   { "label": "pothole", "confidence": 1.0, "severity": 2.046, "lat": 1.5, "lon": 2.5 }
 Errors: 422 wrong length / missing channel / NaN, 403 not admin
 Notes for frontend: test tool only. Do not show accuracy numbers in the UI.
+```
+
+### Pothole object (used by #11-19)
+```
+{ "id": 12, "lat": 24.366217, "lon": 88.637748, "status": "pending_inspection",
+  "report_count": 3, "vehicle_count": 3, "avg_severity": 2.5, "max_severity": 3.0,
+  "severity_level": "medium", "assigned_inspector_id": null, "repair_due_date": null,
+  "first_seen": "2026-12-17T08:00:01Z", "last_seen": "2026-12-17T08:20:01Z",
+  "status_changed_at": "2026-12-17T08:20:02Z" }
+status: detected | pending_inspection | confirmed | rejected | repair_scheduled | fixed | reopened
+severity_level: low | medium | high (colour of the marker). avg/max_severity = raw jolt m/s2.
+```
+
+### GET /potholes/nearby  (#11)
+```
+Role: any logged-in user
+Query: lat (required), lon (required), radius_km (optional, default setting nearby_radius_km = 10, max 50)
+Response 200: [ { ...pothole object..., "distance_m": 1002.4 }, ... ]   nearest first, max 500
+Errors: 422 lat/lon missing or out of range
+Notes for frontend: drivers get ONLY confirmed + repair_scheduled. Admin / inspector get every status
+  (grey out "detected"). Driver warning: use distance_m < warn_radius_m (300).
+```
+
+### GET /potholes  (#12)
+```
+Role: inspector, admin
+Query: status (optional, comma list: "confirmed,detected"), bbox (optional "west,south,east,north" =
+  Leaflet map.getBounds().toBBoxString()), limit (default 200, max 1000), offset (default 0)
+Response 200: [ pothole object, ... ]   newest last_seen first
+Errors: 422 unknown status / bad bbox, 403 driver
+```
+
+### GET /potholes/{id}  (#13)
+```
+Role: inspector, admin
+Response 200: pothole object plus
+  "reports": [ { "id": 1, "vehicle_id": 4, "lat": .., "lon": .., "detected_at": "...", "severity": 2.046,
+                 "severity_level": "low", "confidence": 1.0, "speed_kmh": 14.4, "speed_band": "slow",
+                 "simulated": false } ]                                  (last 100, newest first)
+  "inspections": [ { "id": 1, "pothole_id": 12, "inspector_id": 2, "inspector_name": "Meena",
+                     "verdict": "real", "observed_level": "high", "notes": "deep", "inspected_at": "..." } ]
+  "events": [ { "id": 1, "from_status": "pending_inspection", "to_status": "confirmed", "actor_id": 2,
+                "actor_name": "Meena", "note": "inspection: real", "created_at": "..." } ]   (oldest first;
+                actor_id null = system, e.g. threshold reached)
+Errors: 404 not found, 403 driver
+```
+
+### GET /potholes/{id}/history  (#14)
+```
+Role: inspector, admin
+Response 200: [ { "day": "2026-12-17", "speed_band": "slow", "reports": 1, "avg_severity": 2.046,
+                  "max_severity": 2.046 } ]       one row per day (UTC) and speed band, oldest first
+Errors: 404 not found
+Notes for frontend: draw one line PER speed band (slow < 30, mid 30-60, fast > 60 km/h). Never mix bands:
+  a faster vehicle feels a bigger jolt. Label the chart "growth over weeks is simulated" in the demo.
+```
+
+### GET /inspections/queue  (#15)
+```
+Role: inspector (only potholes assigned to me), admin (all)
+Response 200: [ pothole object, ... ]   status pending_inspection or reopened, oldest first
+```
+
+### POST /potholes/{id}/inspections  (#16)
+```
+Role: the assigned inspector, or admin
+Request body:
+  { "verdict": "real", "observed_level": "high", "notes": "deep, 20 cm" }   (observed_level, notes optional)
+Response 201:
+  { "inspection": { ...see #13... }, "pothole": { ...pothole object, "status": "confirmed"... } }
+Errors: 403 not the assigned inspector, 404 not found, 409 {"error": "cannot go from detected to confirmed"}
+        (only pending_inspection / reopened can be inspected), 422 verdict not real | fake
+Notes for frontend: real -> confirmed, fake -> rejected. Show the 409 error text as is.
+```
+
+### PATCH /potholes/{id}/assign  (#17)
+```
+Role: admin
+Request body:  { "inspector_id": 2 }
+Response 200: pothole object with assigned_inspector_id
+Errors: 422 not an active inspector, 409 status is detected / rejected / fixed, 404 not found
+Notes for frontend: the inspector gets an "inspection_assigned" notification.
+```
+
+### PATCH /potholes/{id}/schedule-repair  (#18)
+```
+Role: admin
+Request body:  { "repair_due_date": "2026-12-24" }
+Response 200: pothole object, "status": "repair_scheduled", "repair_due_date": "2026-12-24"
+Errors: 409 not confirmed yet, 422 date in the past, 404 not found
+```
+
+### PATCH /potholes/{id}/fixed  (#19)
+```
+Role: the assigned inspector, or admin
+Request body:  { "note": "patched" }     (note optional; send {} for none)
+Response 200: pothole object, "status": "fixed"
+Errors: 409 not repair_scheduled, 403 other inspector, 404 not found
+Notes for frontend: a fixed pothole reopens itself if enough NEW vehicles report it again.
+```
+
+### GET /dashboard/summary  (#20)
+```
+Role: inspector, admin
+Query: lat, lon (required), radius_km (default 10, max 100)
+Response 200:
+  { "lat": 12.0, "lon": 80.0, "radius_km": 10.0, "total": 6,
+    "by_status": { "detected": 1, "pending_inspection": 2, "confirmed": 1, "rejected": 0,
+                   "repair_scheduled": 0, "fixed": 1, "reopened": 1 },
+    "by_level": { "low": 1, "medium": 0, "high": 0 },        (open potholes only: not fixed / rejected)
+    "vehicles_affected": 1, "detections_today": 1, "filtered_today": 0,
+    "pending_inspections": 3, "avg_days_to_fix": 4.0 }      (avg_days_to_fix null if nothing fixed yet)
+Errors: 422 lat/lon missing, 403 driver
+Notes for frontend: "today" = Indian calendar day. filtered_today = detections dropped near speed bumps / tolls.
+```
+
+### GET /notifications  (#21)
+```
+Role: any logged-in user (own notifications)
+Query: unread_only (default false), limit (default 50, max 200)
+Response 200:
+  { "unread_count": 2,
+    "items": [ { "id": 5, "pothole_id": 12, "type": "inspection_assigned",
+                 "message": "You were assigned to inspect pothole #12.", "read_at": null, "created_at": "..." } ] }
+Notes for frontend: type = threshold_reached | inspection_assigned | confirmed | rejected | repair_scheduled |
+  fixed | reopened | severity_grew. Poll every 30-60 s for the bell badge (unread_count).
+```
+
+### PATCH /notifications/{id}/read  (#22)
+```
+Role: owner of the notification
+Response 200: the notification with read_at set (calling again keeps the first read_at)
+Errors: 404 not found or not mine
+```
+
+### GET /admin/settings  (#26)
+```
+Role: admin
+Response 200: [ { "key": "vehicle_threshold", "value": "3", "updated_at": "..." }, ... ]  (sorted by key)
+```
+
+### PUT /admin/settings/{key}  (#27)
+```
+Role: admin
+Request body:  { "value": "5" }     (always a string)
+Response 200:  { "key": "vehicle_threshold", "value": "5", "updated_at": "..." }
+Errors: 404 unknown key, 422 not a number / out of range:
+  vehicle_threshold 1-100 (integer), cluster_radius_m 1-50, filter_radius_m 0-200, merge_gap_s 0-10,
+  nearby_radius_km 0.1-100, warn_radius_m 10-5000, min_confidence 0-1
 ```

@@ -113,3 +113,16 @@ Otherwise keep argmax. Single split, small n: report n for everything.
   Level goes up -> `severity_grew` to admins, at most once per pothole per 7 days. Skipped for fixed / rejected.
 - Notifications: admins get threshold_reached / reopened / confirmed / rejected / fixed; the assigned inspector
   gets repair_scheduled. The person who made the change is not notified.
+
+## Backend Phase 4: workflow API decisions (17 Dec)
+- Inspect / mark fixed: only the ASSIGNED inspector or an admin (other inspector -> 403). The status move is
+  checked first, so a 409 saves no inspection row.
+- Assign: only an active inspector (else 422), only while status is pending_inspection / reopened / confirmed /
+  repair_scheduled (else 409). Assigning is not a status change (no event row), but notifies the inspector.
+- Schedule repair: date must be today or later (422). Inspector gets `repair_scheduled`.
+- `/potholes/nearby`: drivers get confirmed + repair_scheduled only; others every status. Max 500, nearest first.
+- `/potholes?bbox=west,south,east,north` (same order as Leaflet `toBBoxString()`).
+- Dashboard: by_level counts OPEN potholes only (not fixed / rejected). "Today" = Asia/Kolkata calendar day.
+  avg_days_to_fix = for each `fixed` event, time since the latest pending_inspection / reopened event before it.
+- Settings have type + range limits in `routers/admin.py`; `cluster_radius_m` max 50 m because the grid-cell
+  lock (Phase 3) assumes the radius is much smaller than a 0.001 deg cell.

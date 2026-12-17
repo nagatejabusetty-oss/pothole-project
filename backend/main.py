@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.db import close_pool
 from app.errors import add_error_handlers
-from app.routers import admin, auth, predict, trips, vehicles
+from app.routers import admin, auth, dashboard, inspections, notifications, potholes, predict, trips, vehicles
 
 
 @asynccontextmanager
@@ -30,6 +30,10 @@ app.include_router(auth.router)
 app.include_router(admin.router)
 app.include_router(vehicles.router)
 app.include_router(trips.router)
+app.include_router(potholes.router)
+app.include_router(inspections.router)
+app.include_router(dashboard.router)
+app.include_router(notifications.router)
 app.include_router(predict.router)
 
 

@@ -1,5 +1,5 @@
 """Request / response bodies (pydantic v2)."""
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
@@ -166,3 +166,141 @@ class PredictOut(BaseModel):
     severity: float
     lat: float | None
     lon: float | None
+
+
+# ---------- potholes, inspections, dashboard, notifications, settings ----------
+
+PotholeStatus = Literal["detected", "pending_inspection", "confirmed", "rejected", "repair_scheduled", "fixed",
+                        "reopened"]
+Level = Literal["low", "medium", "high"]
+
+
+class PotholeOut(BaseModel):
+    id: int
+    lat: float
+    lon: float
+    status: PotholeStatus
+    report_count: int
+    vehicle_count: int
+    avg_severity: float | None
+    max_severity: float | None
+    severity_level: Level | None
+    assigned_inspector_id: int | None
+    repair_due_date: date | None
+    first_seen: datetime
+    last_seen: datetime
+    status_changed_at: datetime
+
+
+class NearbyOut(PotholeOut):
+    distance_m: float
+
+
+class ReportOut(BaseModel):
+    id: int
+    vehicle_id: int
+    lat: float
+    lon: float
+    detected_at: datetime
+    severity: float
+    severity_level: Level
+    confidence: float
+    speed_kmh: float | None
+    speed_band: Literal["slow", "mid", "fast"] | None
+    simulated: bool
+
+
+class InspectionOut(BaseModel):
+    id: int
+    pothole_id: int
+    inspector_id: int
+    inspector_name: str
+    verdict: Literal["real", "fake"]
+    observed_level: Level | None
+    notes: str | None
+    inspected_at: datetime
+
+
+class EventOut(BaseModel):
+    id: int
+    from_status: str
+    to_status: str
+    actor_id: int | None
+    actor_name: str | None
+    note: str | None
+    created_at: datetime
+
+
+class PotholeDetail(PotholeOut):
+    reports: list[ReportOut]
+    inspections: list[InspectionOut]
+    events: list[EventOut]
+
+
+class HistoryRow(BaseModel):
+    day: date
+    speed_band: Literal["slow", "mid", "fast"] | None
+    reports: int
+    avg_severity: float
+    max_severity: float
+
+
+class AssignIn(BaseModel):
+    inspector_id: int
+
+
+class InspectionIn(BaseModel):
+    verdict: Literal["real", "fake"]
+    observed_level: Level | None = None
+    notes: str | None = Field(default=None, max_length=1000)
+
+
+class InspectionResult(BaseModel):
+    inspection: InspectionOut
+    pothole: PotholeOut
+
+
+class ScheduleRepairIn(BaseModel):
+    repair_due_date: date
+
+
+class FixedIn(BaseModel):
+    note: str | None = Field(default=None, max_length=1000)
+
+
+class DashboardOut(BaseModel):
+    lat: float
+    lon: float
+    radius_km: float
+    total: int
+    by_status: dict[str, int]
+    by_level: dict[str, int]
+    vehicles_affected: int
+    detections_today: int
+    filtered_today: int
+    pending_inspections: int
+    avg_days_to_fix: float | None
+
+
+class NotificationOut(BaseModel):
+    id: int
+    pothole_id: int | None
+    type: str
+    message: str
+    read_at: datetime | None
+    created_at: datetime
+
+
+class NotificationList(BaseModel):
+    unread_count: int
+    items: list[NotificationOut]
+
+
+class SettingOut(BaseModel):
+    key: str
+    value: str
+    updated_at: datetime
+
+
+class SettingIn(BaseModel):
+    value: str = Field(max_length=50)

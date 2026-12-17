@@ -110,3 +110,17 @@ def auth_header(client):
         return {"Authorization": f"Bearer {r.json()['access_token']}"}
 
     return _header
+
+
+@pytest.fixture
+def make_pothole(test_db):
+    """make_pothole(status="pending_inspection", lat=12.0, lon=80.0, assigned_to=None, level="medium") -> id.
+    Direct insert for API tests (the pipeline itself is tested in test_cluster_status.py)."""
+    def _make(status="pending_inspection", lat=12.0, lon=80.0, assigned_to=None, level="medium"):
+        with psycopg.connect(test_db, autocommit=True) as conn:
+            return conn.execute(
+                "INSERT INTO potholes (geom, status, assigned_inspector_id, severity_level, avg_severity, "
+                "max_severity, report_count, vehicle_count) VALUES "
+                "(ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography, %s, %s, %s, 2.5, 3.0, 3, 3) RETURNING id",
+                (lon, lat, status, assigned_to, level)).fetchone()[0]
+    return _make
