@@ -2,7 +2,7 @@
 
 | phase | status | tests | branch | notes |
 |---|---|---|---|---|
-| 0 Setup | not started | - | - | |
+| 0 Setup | in progress (backend done) | backend: 5 passed | backend/phase-0 | backend: /health, migrate, test DB, model load. Frontend part + CI still to do |
 | 1 DB + auth + roles | not started | - | - | |
 | 2 Trips + batch + model | not started | - | - | |
 | 3 Cluster + status + notify | not started | - | - | |
@@ -15,3 +15,8 @@
 
 Status: not started / in progress / done. Tests: e.g. "34 passed".
 Known problems (open bugs, skipped items) go here so the next session sees them.
+
+## Known problems
+
+- Phase 0: frontend part (Vite + React + Tailwind, Vitest) and CI workflow (`.github/workflows/ci.yml`) not built yet.
+- Backend tests print a Starlette warning (`httpx` with TestClient is deprecated). Harmless for now.

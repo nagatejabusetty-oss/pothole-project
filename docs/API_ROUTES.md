@@ -14,7 +14,7 @@ Status column: `planned` -> `done` (built + tested).
 
 | # | method | path | role | what it does | frontend page | status |
 |---|---|---|---|---|---|---|
-| 1 | GET | /health | public | server is up | - | planned |
+| 1 | GET | /health | public | server is up | - | done |
 | 2 | POST | /auth/register | public | sign up as driver | /register | planned |
 | 3 | POST | /auth/login | public | get token | /login | planned |
 | 4 | GET | /auth/me | any | current user | all (on load) | planned |
@@ -71,6 +71,17 @@ Response 200:
     "user": { "id": 3, "email": "driver1@demo.in", "name": "Ravi", "role": "driver" } }
 Errors: 401 wrong email or password, 401 user is inactive, 422 bad body
 Notes for frontend: save access_token in localStorage, then go to the page for user.role
+```
+
+### GET /health  (#1)
+```
+Role: public
+Query / path params: none
+Request body: none
+Response 200:
+  { "status": "ok" }
+Errors: none (no answer = server is down)
+Notes for frontend: not needed by pages. The load balancer calls it. It does not check the database.
 ```
 
 ### Already decided: POST /trips/{id}/batches  (#8)
