@@ -29,7 +29,9 @@ must be enough to find the bug without reading the whole code.
     (text, buttons, redirects), not internal state. Mock `fetch`, not components.
 11. **CI**: `.github/workflows/ci.yml` runs backend tests (with a `postgis/postgis:16-3.4`
     service) and frontend tests on every push. A red CI = do not merge.
-12. Commit at the end of each phase on its own branch: `backend/phase-2-ingest`, `frontend/phase-5-auth`.
+12. **Routes doc**: each new route gets its row + details block in `docs/API_ROUTES.md` in the
+    same commit. `test_api_routes_doc.py` checks every route in the FastAPI app is listed there.
+13. Commit at the end of each phase on its own branch: `backend/phase-2-ingest`, `frontend/phase-5-auth`.
 
 ## Phases
 
@@ -41,6 +43,8 @@ Tests:
 - migrate runs twice without error (safe to run again); PostGIS extension exists
 - `predict_window` loads and labels one fixture pothole window as `pothole`
 - frontend: app renders the title
+- `test_api_routes_doc.py`: every route in `app.routes` (except FastAPI's own /docs, /openapi.json)
+  has a row in `docs/API_ROUTES.md`; fails with the list of missing routes
 
 ### Phase 1 - Database + auth + roles (backend)
 Build: migration `001_init.sql` from `docs/DB_SCHEMA.md`, settings seed, register / login / me,
@@ -130,6 +134,14 @@ Tests / checks:
 - after deploy: login on a real phone over HTTPS, one real trip uploads a batch
 - the end-to-end test passes against the deployed URL (`API_URL=https://... pytest tests/e2e`)
 
-## Order for 2 people on one laptop (tomorrow)
-Phases 0 -> 1 -> 2 -> 3 -> 4 (backend first; the API is the base), then 5 -> 6 -> 7, then 8, 9.
-While Codex writes code, the other person reads the tests and checks they match these rules.
+## Who builds what (two laptops at the same time)
+
+| A: Mac, Claude Code (Opus 5.5 medium) | B: Windows, Codex |
+|---|---|
+| backend part of Phase 0, then Phases 1, 2, 3, 4 | frontend part of Phase 0, then Phases 5, 6, 7 (mock data first) |
+| updates `docs/API_ROUTES.md` as each route is done | switches a page from mock to real API when its route is `done` |
+
+Backend route order (what the frontend needs first): auth #2-4 -> dashboard + potholes #11-20 ->
+notifications + admin #21-27 -> trips + batches #5-10.
+Each person edits only their own folder. Join after backend Phase 4 + frontend Phase 6,
+then Phase 8 (end-to-end) and Phase 9 (AWS) together.

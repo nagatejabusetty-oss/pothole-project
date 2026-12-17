@@ -56,6 +56,9 @@ backend/
 | admin | everything: dashboard, all potholes, assign inspector, schedule repair, settings, users, notifications |
 
 ## Endpoints
+Full details for the frontend live in `docs/API_ROUTES.md`. Update it in the SAME commit as
+any route change (table row + details block with real examples from tests).
+
 ```
 GET   /health
 POST  /auth/register            {email, password, name}            -> driver

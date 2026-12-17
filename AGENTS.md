@@ -19,11 +19,14 @@ Frontend: React + Tailwind, dark theme, responsive (driver = phones, admin = lap
 - Follow `docs/BUILD_PLAN.md`: ONE phase at a time, tests first, a phase is done only when all its
   tests pass. Start each session by reading `docs/PROGRESS.md`; update it at the end of each phase.
 - Run tests after every change: `cd backend; pytest -x -q` and `cd frontend; npm test -- --run`.
+- Every time you add or change a route, update `docs/API_ROUTES.md` in the same commit
+  (table row + details block). The frontend is built from that file.
 - Never delete, skip or weaken a failing test. Fix the code. If the test seems wrong, ask.
 - Bike / highway data is out of scope for the web app.
 
 Read these before writing code:
 - `docs/BUILD_PLAN.md` - phases + test rules (what to build in which order)
+- `docs/API_ROUTES.md` - every route: role, body, response, errors, which page uses it
 - `docs/DB_SCHEMA.md` - tables, ER diagram, status flow, settings (source of truth)
 - `.claude/rules/backend.md` - endpoints, auth, batch processing steps
 - `.claude/rules/frontend.md` - pages for each role, phone sensor rules
@@ -33,7 +36,10 @@ Read these before writing code:
 
 ## Your part
 
-- You own `backend/` and `frontend/`. Do NOT edit `ai/` — ask A (model owner) instead.
+- You own `frontend/` ONLY. Do NOT edit `backend/` or `ai/`: A builds the backend on the Mac
+  (Claude Code). Need a new or changed route? Ask A; do not add it yourself.
+- Build pages from `docs/API_ROUTES.md`. Until a route's status is `done`, use mock data that
+  matches its example in that file (`frontend/src/mocks/`). Switch to the real API when it is `done`.
 - The model comes from A as `ai/models/*.joblib`. Never retrain here.
 - The batch pipeline (and admin-only `/predict`) calls the real model through `predict_window()` in `ai/predict.py` and returns
   `{label, confidence, severity, lat, lon}`. Read `docs/BACKEND_HANDOFF.md` first.
@@ -49,7 +55,7 @@ Read these before writing code:
 
 ```
 docker compose up -d db                       # PostGIS database
-cd backend; python -m venv .venv; .venv\Scripts\activate; pip install -r requirements.txt
+cd backend; python -m venv .venv; .venv\Scripts\activate; pip install -r requirements.txt   # only to RUN A's backend
 python -m db.migrate; python -m scripts.seed   # tables + demo users / data
 uvicorn main:app --reload --port 4000
 pytest
