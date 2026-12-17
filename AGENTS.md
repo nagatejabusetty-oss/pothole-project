@@ -36,7 +36,10 @@ Read these before writing code:
 
 ## Your part
 
-- You own `backend/` and `frontend/`. Do NOT edit `ai/` — ask A (model owner) instead.
+- You own `frontend/` ONLY. Do NOT edit `backend/` or `ai/`: A builds the backend on the Mac
+  (Claude Code). Need a new or changed route? Ask A; do not add it yourself.
+- Build pages from `docs/API_ROUTES.md`. Until a route's status is `done`, use mock data that
+  matches its example in that file (`frontend/src/mocks/`). Switch to the real API when it is `done`.
 - The model comes from A as `ai/models/*.joblib`. Never retrain here.
 - The batch pipeline (and admin-only `/predict`) calls the real model through `predict_window()` in `ai/predict.py` and returns
   `{label, confidence, severity, lat, lon}`. Read `docs/BACKEND_HANDOFF.md` first.
@@ -52,7 +55,7 @@ Read these before writing code:
 
 ```
 docker compose up -d db                       # PostGIS database
-cd backend; python -m venv .venv; .venv\Scripts\activate; pip install -r requirements.txt
+cd backend; python -m venv .venv; .venv\Scripts\activate; pip install -r requirements.txt   # only to RUN A's backend
 python -m db.migrate; python -m scripts.seed   # tables + demo users / data
 uvicorn main:app --reload --port 4000
 pytest

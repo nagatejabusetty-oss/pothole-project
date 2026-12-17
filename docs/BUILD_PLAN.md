@@ -134,6 +134,14 @@ Tests / checks:
 - after deploy: login on a real phone over HTTPS, one real trip uploads a batch
 - the end-to-end test passes against the deployed URL (`API_URL=https://... pytest tests/e2e`)
 
-## Order for 2 people on one laptop (tomorrow)
-Phases 0 -> 1 -> 2 -> 3 -> 4 (backend first; the API is the base), then 5 -> 6 -> 7, then 8, 9.
-While Codex writes code, the other person reads the tests and checks they match these rules.
+## Who builds what (two laptops at the same time)
+
+| A: Mac, Claude Code (Opus 5.5 medium) | B: Windows, Codex |
+|---|---|
+| backend part of Phase 0, then Phases 1, 2, 3, 4 | frontend part of Phase 0, then Phases 5, 6, 7 (mock data first) |
+| updates `docs/API_ROUTES.md` as each route is done | switches a page from mock to real API when its route is `done` |
+
+Backend route order (what the frontend needs first): auth #2-4 -> dashboard + potholes #11-20 ->
+notifications + admin #21-27 -> trips + batches #5-10.
+Each person edits only their own folder. Join after backend Phase 4 + frontend Phase 6,
+then Phase 8 (end-to-end) and Phase 9 (AWS) together.

@@ -13,9 +13,12 @@ video 10, scalability/cost 5. The repo is worth 20 points: keep it clean and run
 - Replies: short, plain English, simple words. No long explanations unless asked.
 - One task per chat. Run `/clear` between tasks.
 - Show each change (diff or short summary) before saving files that change behaviour.
+- Model: **Opus 5.5, effort medium** writes ALL code (backend + ai). Set in `.claude/settings.json`.
+- **Opus 5.5 effort high** ONLY for a real hard decision: DB schema change, concurrency / locking,
+  auth and security, deploy architecture, a bug that medium could not fix after 2 tries.
+  Use it for the decision, write the decision in `docs/DECISIONS_LOG.md`, then go back to medium.
+  Do not use high for normal coding.
 - Never switch models in the middle of a chat (each model has its own cache).
-- Advisor (Opus): call it at the START of a multi-step or risky task, and ONCE before
-  saying "done". Not on every step. After using it, tell me what it changed or confirmed.
 - Use the `bulk-reader` subagent (Haiku) ONLY for bulky read/summarise jobs: searching many
   files, summarising long logs, scanning big CSV folders. Never for edits or decisions.
 - Never print or `cat` a whole CSV. Use `head -5`, `wc -l`, or pandas `.info()` / `.describe()`.
@@ -110,12 +113,14 @@ All API routes are documented in `docs/API_ROUTES.md` (update it with every rout
 - Day 2: connect parts, clustering, notifications.
 - Day 3 (19 Dec): README, idea doc, ≤10 slides, 2-min video, submit.
 
-Roles: A = AI model training (Mac, Claude Code) |
-B+C = FastAPI backend + PostGIS + React (Windows, Codex) | D = idea doc, slides, video.
+Roles: A = AI model + FULL backend (Mac, Claude Code, Opus 5.5 medium) |
+B = frontend only (Windows, Codex) | D = idea doc, slides, video.
+Contract between backend and frontend: `docs/API_ROUTES.md`.
 
 ## Team setup (2 laptops, 2 AI tools)
 
-- Mac + Claude Code reads CLAUDE.md + `.claude/rules/`. Windows + Codex reads AGENTS.md.
+- Mac + Claude Code (backend, ai) reads CLAUDE.md + `.claude/rules/`. Windows + Codex (frontend)
+  reads AGENTS.md.
   Keep AGENTS.md in sync with this file.
 - Model handoff: A pushes `ai/models/*.joblib` (< 50 MB). Backend loads it. Never retrain
   on the Windows side.
