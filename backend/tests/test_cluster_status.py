@@ -160,7 +160,9 @@ def test_fixed_pothole_and_three_new_vehicles_after_fix_is_reopened(drive, db, m
         drive(at=now() + timedelta(seconds=5))
     p = potholes(db)[0]
     assert p["status"] == "reopened", f"3 new vehicles after the fix should reopen it, got {p['status']}"
-    assert [n["user_id"] for n in notes(db, "reopened")] == [admin["id"]], "admin gets a 'reopened' notification"
+    got = notes(db, "reopened")
+    assert [n["user_id"] for n in got] == [admin["id"]], "admin gets a 'reopened' notification"
+    assert "by 3 vehicles" in got[0]["message"], f"count only vehicles AFTER the fix (3, not 6): {got[0]['message']}"
 
 
 def test_fixed_pothole_with_two_new_vehicles_stays_fixed(drive, db):

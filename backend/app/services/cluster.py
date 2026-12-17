@@ -88,7 +88,7 @@ def check_threshold(conn, pothole_id: int) -> None:
     else:
         return
     if n >= get_setting(conn, "vehicle_threshold"):
-        change_status(conn, pothole_id, to, actor_id=None, note=f"{n} different vehicles reported it")
+        change_status(conn, pothole_id, to, actor_id=None, note=f"{n} different vehicles reported it", vehicles=n)
 
 
 def check_growth(conn, pothole_id: int, band: str | None, now) -> None:

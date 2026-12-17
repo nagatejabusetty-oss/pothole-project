@@ -20,13 +20,13 @@ def admin_ids(conn) -> list[int]:
     return [r["id"] for r in conn.execute("SELECT id FROM users WHERE role = 'admin' AND is_active")]
 
 
-def on_status_change(conn, pothole: dict, to: str, actor_id: int | None) -> None:
+def on_status_change(conn, pothole: dict, to: str, actor_id: int | None, vehicles: int | None = None) -> None:
     """Called by status.change_status. The actor never notifies themself."""
     pid = pothole["id"]
     if to in ADMIN_EVENTS:
         type_, msg = ADMIN_EVENTS[to]
         send(conn, [a for a in admin_ids(conn) if a != actor_id], pid, type_,
-             msg.format(id=pid, n=pothole["vehicle_count"]))
+             msg.format(id=pid, n=pothole["vehicle_count"] if vehicles is None else vehicles))
     elif to == "repair_scheduled" and pothole["assigned_inspector_id"] not in (None, actor_id):
         due = pothole["repair_due_date"]
         send(conn, [pothole["assigned_inspector_id"]], pid, "repair_scheduled",

@@ -94,3 +94,17 @@ def test_password_is_stored_hashed(client, test_db):
         stored = conn.execute("SELECT password_hash FROM users WHERE email = 'hash@demo.in'").fetchone()[0]
     assert stored != "secret123" and "secret123" not in stored, "password must never be stored as plain text"
     assert stored.startswith("$2"), f"expected a bcrypt hash, got {stored[:10]}..."
+
+
+def test_server_error_is_json_500(monkeypatch):
+    """A crash must still answer {"error": ...} (here: JWT_SECRET missing -> login cannot sign a token)."""
+    from fastapi.testclient import TestClient
+
+    from app.config import settings
+    from main import app
+
+    with TestClient(app, raise_server_exceptions=False) as c:
+        c.post("/auth/register", json={"email": "e500@demo.in", "password": "secret123", "name": "E"})
+        monkeypatch.setattr(settings, "jwt_secret", "")
+        r = c.post("/auth/login", json={"email": "e500@demo.in", "password": "secret123"})
+    assert r.status_code == 500 and r.json() == {"error": "internal error"}, f"got {r.status_code} {r.text}"

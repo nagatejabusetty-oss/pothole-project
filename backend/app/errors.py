@@ -1,4 +1,6 @@
 """Every error is JSON {"error": "..."} with the right status code."""
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -27,6 +29,11 @@ def add_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(PotholeNotFound)
     async def pothole_not_found(_: Request, exc: PotholeNotFound):
         return JSONResponse({"error": "pothole not found"}, status_code=404)
+
+    @app.exception_handler(Exception)
+    async def server_error(request: Request, exc: Exception):
+        logging.getLogger("app").exception("unhandled error on %s %s", request.method, request.url.path)
+        return JSONResponse({"error": "internal error"}, status_code=500)  # never leak details
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(_: Request, exc: RequestValidationError):

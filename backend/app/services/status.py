@@ -26,8 +26,10 @@ class PotholeNotFound(Exception):
     pass
 
 
-def change_status(conn, pothole_id: int, to: str, actor_id: int | None = None, note: str | None = None) -> dict:
-    """Runs inside the caller's transaction. Locks the pothole row."""
+def change_status(conn, pothole_id: int, to: str, actor_id: int | None = None, note: str | None = None,
+                  vehicles: int | None = None) -> dict:
+    """Runs inside the caller's transaction. Locks the pothole row.
+    vehicles: how many vehicles triggered a threshold move (for the notification text)."""
     p = conn.execute("SELECT * FROM potholes WHERE id = %s FOR UPDATE", (pothole_id,)).fetchone()
     if p is None:
         raise PotholeNotFound(f"pothole {pothole_id} not found")
@@ -38,5 +40,5 @@ def change_status(conn, pothole_id: int, to: str, actor_id: int | None = None, n
                      (to, pothole_id)).fetchone()
     conn.execute("INSERT INTO pothole_events (pothole_id, from_status, to_status, actor_id, note) "
                  "VALUES (%s, %s, %s, %s, %s)", (pothole_id, frm, to, actor_id, note))
-    notify.on_status_change(conn, p, to, actor_id)
+    notify.on_status_change(conn, p, to, actor_id, vehicles)
     return p
