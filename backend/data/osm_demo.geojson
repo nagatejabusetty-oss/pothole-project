@@ -1,0 +1,10 @@
+{
+  "type": "FeatureCollection",
+  "name": "DEMO speed bumps / toll gates. NOT real OpenStreetMap data (negative osm_id = made up for the demo). Replace with an Overpass export: highway=speed_bump, barrier=toll_booth.",
+  "features": [
+    {"type": "Feature", "properties": {"osm_id": -1, "type": "speed_bump"},
+     "geometry": {"type": "Point", "coordinates": [79.9450, 12.9440]}},
+    {"type": "Feature", "properties": {"osm_id": -2, "type": "toll_gate"},
+     "geometry": {"type": "Point", "coordinates": [79.9250, 12.9410]}}
+  ]
+}

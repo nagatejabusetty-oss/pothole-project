@@ -70,3 +70,74 @@ Otherwise keep argmax. Single split, small n: report n for everything.
   "1 in 3 at 10%" (that was 5 fold models at a tuned threshold). Do not quote the older number for the shipped file.
 - Severity cut-offs now come from TRAIN sessions only (`reports/severity_levels.json`), as `ai.md` requires.
 - Undo: add `POTHOLE_MIN_PROBA = 0.476` logic to `predict.py` if you prefer fewer false alarms over recall.
+
+## Backend Phase 1: auth decisions (17 Dec)
+- Errors: every error (also 422 validation and unknown routes) is `{"error": "..."}` via handlers in `app/errors.py`.
+- No token -> 401 (FastAPI's default is 403): `HTTPBearer(auto_error=False)` and we raise 401 ourselves.
+- JWT HS256, `sub` = user id as a string, `role` and `exp` inside. `JWT_SECRET` has NO default and must be
+  >= 32 chars, else login fails with a clear error (a weak secret can never reach production by accident).
+- Every request reads the user row: an inactive user is locked out at once, and the role is never taken
+  from the token alone. One small indexed query per request: fine for this size.
+- Emails stored lower-case (duplicate check ignores case). Passwords: bcrypt via pwdlib, cost 12 (tests use 4).
+- Migrations: `001_init.sql` = all tables at once (from DB_SCHEMA.md); `002_seed_settings.sql` uses
+  `ON CONFLICT DO NOTHING` so a rerun never undoes an admin's change. Tests re-seed settings after each test.
+
+## Backend Phase 2: batch pipeline decisions (17 Dec)
+- Upload: body read by hand (max 5 MB on the wire, max 25 MB after gzip, so a zip bomb fails) then pydantic.
+  Save as `received`, reply 202, process in a FastAPI BackgroundTask. Raw samples are never stored.
+- Retry safety: `(trip_id, seq)` UNIQUE + `INSERT ... ON CONFLICT DO NOTHING`; a retry returns the first row
+  and is never processed again. Checked before the "trip ended" 409, so a late retry still gets its answer.
+- Windows: 100 Hz grid by linear interpolation, 200 samples, step 25. A window is skipped if it covers a raw
+  gap > 0.2 s. GPS: interpolated at the window centre; nearest fix must be within 5 s, else the window is dropped.
+- Merge: one vehicle's pothole windows with centres <= `merge_gap_s` apart = one report (position / time / speed
+  of the strongest window, max severity, max confidence). Batch edge: also merged into the vehicle's last
+  report if <= `merge_gap_s` in time AND <= 15 m. A per-vehicle `pg_advisory_xact_lock` stops two batches of
+  the same vehicle racing on this.
+- Speed comes from GPS `speed_mps` (km/h = x 3.6). Bands: slow < 30, mid 30-60, fast > 60.
+- Known limit: if a server dies mid-processing, the batch stays `received` (no re-queue). Fine for the PoC.
+- Model cost: about 14 ms per window -> about 6.5 s for a full 2-minute batch, in the background.
+
+## Backend Phase 3: clustering, status, lock decisions (17 Dec)
+- Status changes ONLY via `services/status.py change_status(conn, ...)`: checks the move against `ALLOWED`
+  (DB_SCHEMA.md flow), locks the row, sets `status_changed_at`, writes ONE `pothole_events` row, notifies.
+  Bad move -> `StatusError("cannot go from X to Y")` (API: 409). Creating a pothole is not a status change.
+- Lock scheme (no duplicate potholes across servers): grid cells of 0.001 deg (about 100 m). Each batch locks
+  the 3 x 3 cells around EVERY report it will save, all at once, in sorted order, after the per-vehicle lock.
+  Two reports within 15 m always share a cell, so they wait for each other. Fixed lock order = no deadlock.
+  Proof: the 4-thread test makes 2+ potholes with the cell lock removed (5 of 5 runs) and 1 with it.
+  Postgres refuses `FOR UPDATE` on a nearest-neighbour (`<->`) scan, so: find nearest id, then lock by id.
+- Threshold: `detected` counts all distinct vehicles; `fixed`/`rejected` count only vehicles whose report
+  `detected_at` is AFTER `status_changed_at` (a late upload of an old pass does not reopen).
+- Stats count only unfiltered reports. Pothole position = centroid of its reports; level = level of avg severity.
+- Growth: avg severity of the last 7 days vs before, same speed band, "now" = the new report's time.
+  Level goes up -> `severity_grew` to admins, at most once per pothole per 7 days. Skipped for fixed / rejected.
+- Notifications: admins get threshold_reached / reopened / confirmed / rejected / fixed; the assigned inspector
+  gets repair_scheduled. The person who made the change is not notified.
+
+## Backend Phase 4: workflow API decisions (17 Dec)
+- Inspect / mark fixed: only the ASSIGNED inspector or an admin (other inspector -> 403). The status move is
+  checked first, so a 409 saves no inspection row.
+- Assign: only an active inspector (else 422), only while status is pending_inspection / reopened / confirmed /
+  repair_scheduled (else 409). Assigning is not a status change (no event row), but notifies the inspector.
+- Schedule repair: date must be today or later (422). Inspector gets `repair_scheduled`.
+- `/potholes/nearby`: drivers get confirmed + repair_scheduled only; others every status. Max 500, nearest first.
+- `/potholes?bbox=west,south,east,north` (same order as Leaflet `toBBoxString()`).
+- Dashboard: by_level counts OPEN potholes only (not fixed / rejected). "Today" = Asia/Kolkata calendar day.
+  avg_days_to_fix = for each `fixed` event, time since the latest pending_inspection / reopened event before it.
+- Settings have type + range limits in `routers/admin.py`; `cluster_radius_m` max 50 m because the grid-cell
+  lock (Phase 3) assumes the radius is much smaller than a 0.001 deg cell.
+
+## Backend Phase 8: seed, simulator, e2e (17 Dec)
+- `scripts/seed.py --password X` (no default password). Users by email (ON CONFLICT), OSM by osm_id; history is
+  skipped if any `SEED-*` vehicle exists, so a second run adds nothing. All in ONE transaction.
+- Seeded history goes through the REAL clustering / status code. 5 potholes on APPROXIMATE points near NH48
+  (Sriperumbudur): growing (low -> high, all passes in the mid speed band), confirmed, repair_scheduled, fixed
+  (event times backdated so "avg days to fix" is meaningful), detected; plus one detection today filtered by a
+  demo speed bump. Everything `simulated = true`. Growth over weeks is SIMULATED.
+- `data/osm_demo.geojson` is NOT real OSM data (negative osm_id). Replace with an Overpass export before demo claims.
+- `simulator/simulate.py`: stdlib only; real fixture windows (normal, pothole, normal) as one gzip batch per trip;
+  5xx / network error -> retry the SAME seq; polls until processed. Tested against a real uvicorn: 3 drivers -> 1
+  pothole pending_inspection.
+- `tests/e2e/test_e2e.py`: TestClient by default; `API_URL` + `E2E_ADMIN_EMAIL/PASSWORD` runs it against a server
+  (Phase 9). Uses a random spot so a shared server's data does not interfere.
+- Docker image checked locally: no `.env` inside, model loads with no version warning, migrate on start, /health ok.

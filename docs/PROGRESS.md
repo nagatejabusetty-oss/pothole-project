@@ -2,16 +2,24 @@
 
 | phase | status | tests | branch | notes |
 |---|---|---|---|---|
-| 0 Setup | not started | - | - | |
-| 1 DB + auth + roles | not started | - | - | |
-| 2 Trips + batch + model | not started | - | - | |
-| 3 Cluster + status + notify | not started | - | - | |
-| 4 Inspector + admin + dashboard API | not started | - | - | |
+| 0 Setup | in progress (backend done) | backend: 5 passed | backend/phase-0 | backend: /health, migrate, test DB, model load. CI backend job done. Frontend part still to do |
+| 1 DB + auth + roles | done | backend: 28 passed | backend/phase-1-auth | all tables (001), settings seed (002), register/login/me, admin users, {"error"} format |
+| 2 Trips + batch + model | done | backend: 63 passed | backend/phase-2-ingest | vehicles, trips, batch upload (gzip, retry-safe), ingest steps 1-6, OSM filter, /predict |
+| 3 Cluster + status + notify | done | backend: 124 passed | backend/phase-3-cluster | clustering 15 m, threshold, 49 status pairs, reopen, growth, grid-cell lock (4-thread test) |
+| 4 Inspector + admin + dashboard API | done | backend: 165 passed | backend/phase-4-apis | all 28 routes done; smoke-tested with real uvicorn + curl |
 | 5 Frontend base | not started | - | - | |
 | 6 Admin + inspector pages | not started | - | - | |
 | 7 Driver page + sensors | not started | - | - | |
-| 8 Simulator + seed + e2e | not started | - | - | |
-| 9 Docker + AWS | not started | - | - | |
+| 8 Simulator + seed + e2e | backend done | backend: 169 passed | backend/phase-8-seed-sim | seed (twice-safe), simulator (real HTTP), e2e 3 drivers -> fixed. Join with frontend still to do |
+| 9 Docker + AWS | in progress | - | - | backend image builds + runs locally (no .env inside, model loads). AWS deploy not done |
 
 Status: not started / in progress / done. Tests: e.g. "34 passed".
 Known problems (open bugs, skipped items) go here so the next session sees them.
+
+## Known problems
+
+- Phase 0: frontend part (Vite + React + Tailwind, Vitest) not built yet. CI has the backend job only; add the frontend job.
+- Backend tests print a Starlette warning (`httpx` with TestClient is deprecated). Harmless for now.
+- Backend: if a server dies while a batch is processing, the batch stays `received` (no automatic retry).
+- Backend: `backend/.env` must have `JWT_SECRET` (32+ chars), else login answers 500.
+- Demo OSM points in `backend/data/osm_demo.geojson` are made up (negative osm_id). Load a real Overpass export before the demo.
