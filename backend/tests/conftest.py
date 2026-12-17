@@ -9,9 +9,15 @@ import os
 ADMIN_URL = os.environ.get("TEST_ADMIN_DATABASE_URL", "postgresql://pothole:pothole@localhost:5432/pothole")
 TEST_URL = os.environ.get("TEST_DATABASE_URL", "postgresql://pothole:pothole@localhost:5432/pothole_test")
 os.environ["DATABASE_URL"] = TEST_URL
+os.environ["JWT_SECRET"] = "test-secret-for-pytest-only-at-least-32-chars"
+os.environ["BCRYPT_ROUNDS"] = "4"  # fast hashing in tests only
+
+from pathlib import Path  # noqa: E402
 
 import psycopg  # noqa: E402
 import pytest  # noqa: E402
+
+SEED_SETTINGS = (Path(__file__).resolve().parents[1] / "db/migrations/002_seed_settings.sql").read_text()
 
 # Tables that cleanup must never empty.
 KEEP_TABLES = {"schema_migrations", "spatial_ref_sys"}
@@ -39,7 +45,8 @@ def test_db() -> str:
 
 @pytest.fixture(autouse=True)
 def clean_tables(test_db):
-    """Empty every app table after each test (keeps PostGIS and the migration list)."""
+    """Empty every app table after each test (keeps PostGIS and the migration list).
+    Settings go back to their defaults."""
     yield
     with psycopg.connect(test_db, autocommit=True) as conn:
         rows = conn.execute(
@@ -48,6 +55,7 @@ def clean_tables(test_db):
         if tables:
             names = ", ".join(f'"{t}"' for t in tables)  # names come from pg_tables, not user input
             conn.execute(f"TRUNCATE {names} RESTART IDENTITY CASCADE")
+        conn.execute(SEED_SETTINGS)
 
 
 @pytest.fixture
@@ -58,3 +66,45 @@ def client():
 
     with TestClient(app) as c:
         yield c
+
+
+# ---------- helpers (factories) ----------
+
+@pytest.fixture
+def db(test_db):
+    """A plain connection for checking rows directly (autocommit)."""
+    with psycopg.connect(test_db, autocommit=True) as conn:
+        yield conn
+
+
+@pytest.fixture
+def make_user(test_db):
+    """make_user(role="driver", email=None, password="secret123", is_active=True) -> dict with id, email,
+    password, role. Inserts straight into the DB (admins/inspectors cannot self-register)."""
+    from app.auth import hash_password
+
+    counter = {"n": 0}
+
+    def _make(role="driver", email=None, password="secret123", name=None, is_active=True):
+        counter["n"] += 1
+        email = email or f"{role}{counter['n']}@demo.in"
+        with psycopg.connect(test_db, autocommit=True) as conn:
+            uid = conn.execute(
+                "INSERT INTO users (email, password_hash, name, role, is_active) "
+                "VALUES (%s, %s, %s, %s, %s) RETURNING id",
+                (email, hash_password(password), name or f"{role.title()} {counter['n']}", role, is_active),
+            ).fetchone()[0]
+        return {"id": uid, "email": email, "password": password, "role": role}
+
+    return _make
+
+
+@pytest.fixture
+def auth_header(client):
+    """auth_header(user) -> {"Authorization": "Bearer <token>"} by logging in through the API."""
+    def _header(user):
+        r = client.post("/auth/login", json={"email": user["email"], "password": user["password"]})
+        assert r.status_code == 200, f"login for {user['email']} failed: {r.status_code} {r.text}"
+        return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+    return _header

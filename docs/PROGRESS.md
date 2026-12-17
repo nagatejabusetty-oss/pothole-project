@@ -3,7 +3,7 @@
 | phase | status | tests | branch | notes |
 |---|---|---|---|---|
 | 0 Setup | in progress (backend done) | backend: 5 passed | backend/phase-0 | backend: /health, migrate, test DB, model load. CI backend job done. Frontend part still to do |
-| 1 DB + auth + roles | not started | - | - | |
+| 1 DB + auth + roles | done | backend: 28 passed | backend/phase-1-auth | all tables (001), settings seed (002), register/login/me, admin users, {"error"} format |
 | 2 Trips + batch + model | not started | - | - | |
 | 3 Cluster + status + notify | not started | - | - | |
 | 4 Inspector + admin + dashboard API | not started | - | - | |

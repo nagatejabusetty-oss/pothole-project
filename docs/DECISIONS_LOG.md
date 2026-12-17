@@ -70,3 +70,14 @@ Otherwise keep argmax. Single split, small n: report n for everything.
   "1 in 3 at 10%" (that was 5 fold models at a tuned threshold). Do not quote the older number for the shipped file.
 - Severity cut-offs now come from TRAIN sessions only (`reports/severity_levels.json`), as `ai.md` requires.
 - Undo: add `POTHOLE_MIN_PROBA = 0.476` logic to `predict.py` if you prefer fewer false alarms over recall.
+
+## Backend Phase 1: auth decisions (17 Dec)
+- Errors: every error (also 422 validation and unknown routes) is `{"error": "..."}` via handlers in `app/errors.py`.
+- No token -> 401 (FastAPI's default is 403): `HTTPBearer(auto_error=False)` and we raise 401 ourselves.
+- JWT HS256, `sub` = user id as a string, `role` and `exp` inside. `JWT_SECRET` has NO default and must be
+  >= 32 chars, else login fails with a clear error (a weak secret can never reach production by accident).
+- Every request reads the user row: an inactive user is locked out at once, and the role is never taken
+  from the token alone. One small indexed query per request: fine for this size.
+- Emails stored lower-case (duplicate check ignores case). Passwords: bcrypt via pwdlib, cost 12 (tests use 4).
+- Migrations: `001_init.sql` = all tables at once (from DB_SCHEMA.md); `002_seed_settings.sql` uses
+  `ON CONFLICT DO NOTHING` so a rerun never undoes an admin's change. Tests re-seed settings after each test.

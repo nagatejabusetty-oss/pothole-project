@@ -15,9 +15,9 @@ Status column: `planned` -> `done` (built + tested).
 | # | method | path | role | what it does | frontend page | status |
 |---|---|---|---|---|---|---|
 | 1 | GET | /health | public | server is up | - | done |
-| 2 | POST | /auth/register | public | sign up as driver | /register | planned |
-| 3 | POST | /auth/login | public | get token | /login | planned |
-| 4 | GET | /auth/me | any | current user | all (on load) | planned |
+| 2 | POST | /auth/register | public | sign up as driver | /register | done |
+| 3 | POST | /auth/login | public | get token | /login | done |
+| 4 | GET | /auth/me | any | current user | all (on load) | done |
 | 5 | POST | /vehicles | driver | add my vehicle | /drive | planned |
 | 6 | GET | /vehicles/me | driver | my vehicles | /drive | planned |
 | 7 | POST | /trips | driver | start trip | /drive | planned |
@@ -36,9 +36,9 @@ Status column: `planned` -> `done` (built + tested).
 | 20 | GET | /dashboard/summary | inspector, admin | counts within radius | /admin | planned |
 | 21 | GET | /notifications | any | my notifications | bell (all) | planned |
 | 22 | PATCH | /notifications/{id}/read | any | mark read | bell (all) | planned |
-| 23 | GET | /admin/users | admin | list users | /admin/users | planned |
-| 24 | POST | /admin/users | admin | create inspector / admin | /admin/users | planned |
-| 25 | PATCH | /admin/users/{id} | admin | activate / deactivate | /admin/users | planned |
+| 23 | GET | /admin/users | admin | list users | /admin/users | done |
+| 24 | POST | /admin/users | admin | create inspector / admin | /admin/users | done |
+| 25 | PATCH | /admin/users/{id} | admin | activate / deactivate | /admin/users | done |
 | 26 | GET | /admin/settings | admin | all settings | /admin/settings | planned |
 | 27 | PUT | /admin/settings/{key} | admin | change a setting | /admin/settings | planned |
 | 28 | POST | /predict | admin | test the model on one window | - | planned |
@@ -82,6 +82,67 @@ Response 200:
   { "status": "ok" }
 Errors: none (no answer = server is down)
 Notes for frontend: not needed by pages. The load balancer calls it. It does not check the database.
+```
+
+### POST /auth/register  (#2)
+```
+Role: public
+Request body:
+  { "email": "ravi@demo.in", "password": "secret123", "name": "Ravi" }
+Response 201:
+  { "id": 3, "email": "ravi@demo.in", "name": "Ravi", "role": "driver", "is_active": true,
+    "created_at": "2026-12-17T10:20:00Z" }
+Errors: 409 email already registered (case ignored), 422 bad email / password < 8 chars / empty name
+Notes for frontend: always makes a driver ("role" in the body is ignored). Then call /auth/login.
+```
+
+### POST /auth/login  (#3)
+```
+Role: public
+Request body:
+  { "email": "driver1@demo.in", "password": "secret123" }
+Response 200:
+  { "access_token": "eyJ...", "token_type": "bearer",
+    "user": { "id": 3, "email": "driver1@demo.in", "name": "Ravi", "role": "driver",
+              "is_active": true, "created_at": "2026-12-17T10:20:00Z" } }
+Errors: 401 wrong email or password, 401 user is inactive, 422 bad body
+Notes for frontend: save access_token in localStorage, then go to the page for user.role.
+  Token lasts JWT_EXPIRE_MIN (24 h). Any 401 later -> remove token, go to /login.
+```
+
+### GET /auth/me  (#4)
+```
+Role: any logged-in user
+Response 200: same "user" object as in login
+Errors: 401 no token / bad or expired token / user deactivated
+Notes for frontend: call on app load to check the saved token.
+```
+
+### GET /admin/users  (#23)
+```
+Role: admin
+Response 200: [ { "id": 1, "email": "admin@demo.in", "name": "Admin", "role": "admin",
+                  "is_active": true, "created_at": "..." }, ... ]   (ordered by id)
+Errors: 401, 403 not admin
+```
+
+### POST /admin/users  (#24)
+```
+Role: admin
+Request body:
+  { "email": "insp@demo.in", "password": "secret123", "name": "Meena", "role": "inspector" }
+Response 201: the new user object
+Errors: 409 email exists, 422 bad body or role not driver/inspector/admin, 403 not admin
+```
+
+### PATCH /admin/users/{id}  (#25)
+```
+Role: admin
+Request body:
+  { "is_active": false }
+Response 200: the user object with the new is_active
+Errors: 404 user not found, 422 bad body, 403 not admin
+Notes for frontend: a deactivated user's token stops working at once (401).
 ```
 
 ### Already decided: POST /trips/{id}/batches  (#8)

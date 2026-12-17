@@ -1,10 +1,22 @@
 """FastAPI app. Run from backend/:  uvicorn main:app --reload --port 4000"""
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
+from app.db import close_pool
+from app.errors import add_error_handlers
+from app.routers import admin, auth
 
-app = FastAPI(title="Pothole Early Warning API")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    yield
+    close_pool()
+
+
+app = FastAPI(title="Pothole Early Warning API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -12,6 +24,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+add_error_handlers(app)
+
+app.include_router(auth.router)
+app.include_router(admin.router)
 
 
 @app.get("/health")
