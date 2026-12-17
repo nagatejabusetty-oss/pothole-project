@@ -34,8 +34,11 @@ def _recreate_test_db() -> None:
 
 
 @pytest.fixture(scope="session", autouse=True)
-def test_db() -> str:
-    """Fresh test database with all migrations applied. Returns its URL."""
+def test_db() -> str | None:
+    """Fresh test database with all migrations applied. Returns its URL.
+    With API_URL set (e2e against a running server) there is no local test database: returns None."""
+    if os.environ.get("API_URL"):
+        return None
     _recreate_test_db()
     from db.migrate import migrate
 
@@ -48,6 +51,8 @@ def clean_tables(test_db):
     """Empty every app table after each test (keeps PostGIS and the migration list).
     Settings go back to their defaults."""
     yield
+    if test_db is None:
+        return
     with psycopg.connect(test_db, autocommit=True) as conn:
         rows = conn.execute(
             "SELECT tablename FROM pg_tables WHERE schemaname = 'public'").fetchall()

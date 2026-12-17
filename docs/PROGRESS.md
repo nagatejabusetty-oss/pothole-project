@@ -10,8 +10,8 @@
 | 5 Frontend base | not started | - | - | |
 | 6 Admin + inspector pages | not started | - | - | |
 | 7 Driver page + sensors | not started | - | - | |
-| 8 Simulator + seed + e2e | not started | - | - | |
-| 9 Docker + AWS | not started | - | - | |
+| 8 Simulator + seed + e2e | backend done | backend: 169 passed | backend/phase-8-seed-sim | seed (twice-safe), simulator (real HTTP), e2e 3 drivers -> fixed. Join with frontend still to do |
+| 9 Docker + AWS | in progress | - | - | backend image builds + runs locally (no .env inside, model loads). AWS deploy not done |
 
 Status: not started / in progress / done. Tests: e.g. "34 passed".
 Known problems (open bugs, skipped items) go here so the next session sees them.
@@ -22,3 +22,4 @@ Known problems (open bugs, skipped items) go here so the next session sees them.
 - Backend tests print a Starlette warning (`httpx` with TestClient is deprecated). Harmless for now.
 - Backend: if a server dies while a batch is processing, the batch stays `received` (no automatic retry).
 - Backend: `backend/.env` must have `JWT_SECRET` (32+ chars), else login answers 500.
+- Demo OSM points in `backend/data/osm_demo.geojson` are made up (negative osm_id). Load a real Overpass export before the demo.

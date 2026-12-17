@@ -126,3 +126,18 @@ Otherwise keep argmax. Single split, small n: report n for everything.
   avg_days_to_fix = for each `fixed` event, time since the latest pending_inspection / reopened event before it.
 - Settings have type + range limits in `routers/admin.py`; `cluster_radius_m` max 50 m because the grid-cell
   lock (Phase 3) assumes the radius is much smaller than a 0.001 deg cell.
+
+## Backend Phase 8: seed, simulator, e2e (17 Dec)
+- `scripts/seed.py --password X` (no default password). Users by email (ON CONFLICT), OSM by osm_id; history is
+  skipped if any `SEED-*` vehicle exists, so a second run adds nothing. All in ONE transaction.
+- Seeded history goes through the REAL clustering / status code. 5 potholes on APPROXIMATE points near NH48
+  (Sriperumbudur): growing (low -> high, all passes in the mid speed band), confirmed, repair_scheduled, fixed
+  (event times backdated so "avg days to fix" is meaningful), detected; plus one detection today filtered by a
+  demo speed bump. Everything `simulated = true`. Growth over weeks is SIMULATED.
+- `data/osm_demo.geojson` is NOT real OSM data (negative osm_id). Replace with an Overpass export before demo claims.
+- `simulator/simulate.py`: stdlib only; real fixture windows (normal, pothole, normal) as one gzip batch per trip;
+  5xx / network error -> retry the SAME seq; polls until processed. Tested against a real uvicorn: 3 drivers -> 1
+  pothole pending_inspection.
+- `tests/e2e/test_e2e.py`: TestClient by default; `API_URL` + `E2E_ADMIN_EMAIL/PASSWORD` runs it against a server
+  (Phase 9). Uses a random spot so a shared server's data does not interfere.
+- Docker image checked locally: no `.env` inside, model loads with no version warning, migrate on start, /health ok.
