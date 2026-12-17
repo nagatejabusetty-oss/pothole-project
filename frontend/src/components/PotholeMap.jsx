@@ -1,4 +1,5 @@
 // Dark map with one coloured circle per pothole. Colour = severity; detected / rejected / fixed = grey-ish.
+import { useEffect } from "react";
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from "react-leaflet";
 import { Link } from "react-router-dom";
 import { SEVERITY_HEX, STATUS_HEX } from "../colors";
@@ -9,9 +10,13 @@ function colour(p) {
   return SEVERITY_HEX[p.severity_level] ?? STATUS_HEX[p.status];
 }
 
+// Move the map only when the centre really changes (not on every reload: the user may have dragged it).
 function Recenter({ center }) {
   const map = useMap();
-  map.setView(center);
+  const [lat, lon] = center;
+  useEffect(() => {
+    map.setView([lat, lon]);
+  }, [map, lat, lon]);
   return null;
 }
 
