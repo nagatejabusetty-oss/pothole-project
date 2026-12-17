@@ -5,10 +5,9 @@ import PotholeList from "../components/PotholeList";
 import PotholeMap from "../components/PotholeMap";
 import { Button, Card, Empty, ErrorBox, Loading } from "../components/ui";
 import { fmtNum } from "../format";
+import { DEFAULT_CENTRE } from "../config";
 import { useApi } from "../hooks/useApi";
 
-// Demo road (NH48 near Sriperumbudur, seed data). The admin can switch to their own location.
-export const DEFAULT_CENTRE = [12.948, 79.975];
 const RADIUS_KM = 10;
 
 function readCentre() {
@@ -82,7 +81,7 @@ export default function AdminDashboard() {
         </p>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid gap-4 2xl:grid-cols-2">
         <Card title="Map">
           <PotholeMap potholes={potholes} center={centre} linkTo={(p) => `/admin/potholes/${p.id}`} className="h-80 lg:h-[28rem]" />
           <p className="mt-2 text-xs text-slate-500">Grey = detected (not enough vehicles yet), fixed or rejected.</p>

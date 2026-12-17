@@ -4,7 +4,7 @@ import PotholeMap from "../components/PotholeMap";
 import { Card, Empty, ErrorBox, Loading } from "../components/ui";
 import { fmtDate } from "../format";
 import { useApi } from "../hooks/useApi";
-import { DEFAULT_CENTRE } from "./AdminDashboard";
+import { DEFAULT_CENTRE } from "../config";
 
 export default function InspectQueue() {
   const { data, error, loading } = useApi("/inspections/queue", { pollMs: 30_000 });

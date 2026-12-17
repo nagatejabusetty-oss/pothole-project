@@ -19,11 +19,12 @@ export default function PotholeMap({ potholes = [], center, zoom = 13, me = null
   return (
     <div className={`overflow-hidden rounded-xl border border-slate-800 ${className}`}>
       <MapContainer center={center} zoom={zoom} className="h-full w-full" scrollWheelZoom>
+        {/* Free OSM tiles (no API key), turned dark with a CSS filter (.dark-tiles in index.css) */}
         <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-          subdomains="abcd"
-          maxZoom={20}
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          className="dark-tiles"
+          maxZoom={19}
         />
         <Recenter center={center} />
         {me && <CircleMarker center={me} radius={7} pathOptions={{ color: "#fff", fillColor: "#3b82f6", fillOpacity: 1, weight: 2 }} />}

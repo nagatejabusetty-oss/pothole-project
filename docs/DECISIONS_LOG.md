@@ -149,3 +149,16 @@ Otherwise keep argmax. Single split, small n: report n for everything.
   default). Same idea as the rule: change a colour in one place.
 - Exact versions in package.json; CI and Docker build with Node 22. The Linux (Alpine) Docker build was checked
   on day 1, so a Mac-only lockfile problem cannot surprise the AWS deploy.
+
+## Frontend phases 5-7 (17 Dec)
+- Map tiles: CARTO Dark Matter now answers "API KEY REQUIRED" (seen in a headless Chrome screenshot).
+  Use free OpenStreetMap tiles + a CSS invert filter for the dark look. Credit "© OpenStreetMap contributors".
+  For heavy production traffic use a tile provider with a key (OSM tile policy = light use only).
+- Table vs cards (phone) is chosen in JS with matchMedia, so tests can check it (jsdom has no CSS).
+- Admin / inspector / driver pages are lazy-loaded: login page JS is 89 kB gzip.
+- Driver upload: gzip with CompressionStream (2-min batch ~1 MB JSON -> ~0.15 MB). Queue + next seq in
+  localStorage per trip, so a reload never reuses or skips a seq. 4xx (not 401/408/429) = drop the batch
+  (the server will never accept it); network / 5xx = keep and retry with the same seq.
+- Driver warning uses the phone's own distance to each confirmed pothole (300 m), refreshed on every GPS fix;
+  the nearby list is refetched every minute.
+- Leaflet is replaced by a stub in unit tests; the real map was checked in headless Chrome.

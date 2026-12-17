@@ -5,9 +5,9 @@ import { useAuth } from "./auth";
 import { Loading } from "./components/ui";
 import { AdminLayout, DriverLayout, InspectorLayout } from "./layouts";
 import Login from "./pages/Login";
-import * as P from "./pages/Placeholder";
 
 // Admin / inspector pages load only when opened (drivers on phones never download the charts).
+const DrivePage = lazy(() => import("./pages/DrivePage"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AdminSettings = lazy(() => import("./pages/AdminSettings"));
 const AdminUsers = lazy(() => import("./pages/AdminUsers"));
@@ -39,7 +39,7 @@ export function AppRoutes() {
       <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
 
       <Route element={<RequireRole roles={["driver"]}><DriverLayout /></RequireRole>}>
-        <Route path="/drive" element={<P.DrivePage />} />
+        <Route path="/drive" element={<DrivePage />} />
       </Route>
 
       <Route element={<RequireRole roles={["inspector", "admin"]}><InspectorLayout /></RequireRole>}>
