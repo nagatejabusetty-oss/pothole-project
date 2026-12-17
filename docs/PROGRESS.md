@@ -8,7 +8,7 @@
 | 3 Cluster + status + notify | done | backend: 124 passed | backend/phase-3-cluster | clustering 15 m, threshold, 49 status pairs, reopen, growth, grid-cell lock (4-thread test) |
 | 4 Inspector + admin + dashboard API | done | backend: 165 passed | backend/phase-4-apis | all 28 routes done; smoke-tested with real uvicorn + curl |
 | 5 Frontend base | done | frontend: 16 passed | frontend/phase-5-auth | api.js (JWT, 401 -> /login), login/register, role routing, dark layouts (driver bottom nav, admin sidebar/menu, inspector both) |
-| 6 Admin + inspector pages | not started | - | - | |
+| 6 Admin + inspector pages | done | frontend: 46 passed | frontend/phase-6-admin | dashboard (cards, map, table/cards, filter, sort), pothole detail (chart per speed band, timeline, assign / schedule / fixed, real-fake form), queue, users, settings, bell |
 | 7 Driver page + sensors | not started | - | - | |
 | 8 Simulator + seed + e2e | backend done | backend: 169 passed | backend/phase-8-seed-sim | seed (twice-safe), simulator (real HTTP), e2e 3 drivers -> fixed. Join with frontend still to do |
 | 9 Docker + AWS | in progress | - | - | backend image builds + runs locally (no .env inside, model loads). AWS deploy not done |

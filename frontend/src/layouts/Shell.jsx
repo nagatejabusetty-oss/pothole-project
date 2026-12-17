@@ -2,9 +2,11 @@
 //   phone: top bar + (bottom nav for driver / inspector, or a menu button for admin)
 //   laptop (lg): left sidebar
 import { LogOut, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../auth";
+import NotificationBell from "../components/NotificationBell";
+import { Loading } from "../components/ui";
 
 function NavItem({ item, onClick, compact = false }) {
   const Icon = item.icon;
@@ -56,6 +58,7 @@ export default function Shell({ items, mobileNav = "bottom", extra = null }) {
           </div>
           <div className="flex items-center gap-2">
             {extra}
+            <NotificationBell />
             <button onClick={logout} className="rounded-lg p-2 text-slate-300 hover:bg-slate-800 lg:hidden" aria-label="Log out">
               <LogOut className="size-5" />
             </button>
@@ -63,7 +66,9 @@ export default function Shell({ items, mobileNav = "bottom", extra = null }) {
         </header>
 
         <main className={`min-w-0 flex-1 p-4 lg:p-6 ${mobileNav === "bottom" ? "pb-24 lg:pb-6" : ""}`}>
-          <Outlet />
+          <Suspense fallback={<Loading />}>
+            <Outlet />
+          </Suspense>
         </main>
 
         {/* bottom nav (phone) */}

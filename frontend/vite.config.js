@@ -7,7 +7,7 @@ export default defineConfig({
   server: { port: 5173 },
   test: {
     environment: "jsdom",
-    setupFiles: ["./src/test/setup.js"],
+    setupFiles: ["./src/test/setup.jsx"],
     css: false,
     restoreMocks: true,
   },

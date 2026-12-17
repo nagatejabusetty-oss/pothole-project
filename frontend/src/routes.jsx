@@ -1,3 +1,4 @@
+import { lazy } from "react";
 // All pages + who may open them. Wrong role -> sent to their own page. Not logged in -> /login.
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth";
@@ -5,6 +6,13 @@ import { Loading } from "./components/ui";
 import { AdminLayout, DriverLayout, InspectorLayout } from "./layouts";
 import Login from "./pages/Login";
 import * as P from "./pages/Placeholder";
+
+// Admin / inspector pages load only when opened (drivers on phones never download the charts).
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const AdminSettings = lazy(() => import("./pages/AdminSettings"));
+const AdminUsers = lazy(() => import("./pages/AdminUsers"));
+const InspectQueue = lazy(() => import("./pages/InspectQueue"));
+const PotholeDetail = lazy(() => import("./pages/PotholeDetail"));
 import Register from "./pages/Register";
 
 export const homeFor = (role) => ({ driver: "/drive", inspector: "/inspect", admin: "/admin" })[role] ?? "/login";
@@ -35,15 +43,15 @@ export function AppRoutes() {
       </Route>
 
       <Route element={<RequireRole roles={["inspector", "admin"]}><InspectorLayout /></RequireRole>}>
-        <Route path="/inspect" element={<P.InspectQueue />} />
-        <Route path="/inspect/:id" element={<P.InspectDetail />} />
+        <Route path="/inspect" element={<InspectQueue />} />
+        <Route path="/inspect/:id" element={<PotholeDetail />} />
       </Route>
 
       <Route element={<RequireRole roles={["admin"]}><AdminLayout /></RequireRole>}>
-        <Route path="/admin" element={<P.AdminDashboard />} />
-        <Route path="/admin/potholes/:id" element={<P.AdminPothole />} />
-        <Route path="/admin/users" element={<P.AdminUsers />} />
-        <Route path="/admin/settings" element={<P.AdminSettings />} />
+        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/admin/potholes/:id" element={<PotholeDetail />} />
+        <Route path="/admin/users" element={<AdminUsers />} />
+        <Route path="/admin/settings" element={<AdminSettings />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/login" replace />} />
