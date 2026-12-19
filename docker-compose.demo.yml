@@ -1,0 +1,39 @@
+# Demo deploy: ONE EC2 server runs backend + PostGIS. Frontend is on Vercel (/api -> this server).
+# Start: docker compose -f docker-compose.demo.yml --env-file deploy/.env.demo up -d --build
+# Production plan (load balancer + RDS) is docker-compose.prod.yml, see docs/DEPLOY.md.
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pothole
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: pothole
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pothole -d pothole"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    # no ports: the database is never open to the internet
+
+  backend:
+    build:
+      context: .                     # repo root: the image needs ai/ too
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://pothole:${DB_PASSWORD}@db:5432/pothole
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRE_MIN: 1440
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      PORT: 4000
+    ports:
+      - "4000:4000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
